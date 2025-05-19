@@ -13,75 +13,70 @@ pokemon(snorlax).
 pokemon(articuno).
 
 rarity(charmander, common).
-type(charmander, fire).
-HP(charmender, 35).
-ATK(charmender, 15).
-DEF(charmender, 10).
-# Skill1(carmander, Scratch).
-# Skill2(Charmander, Ember).
-# Charmeleon (Lvl 15).
-
 rarity(squirtle, common).
-type(squirtle, water).
-HP(squirtle, 40).
-ATK(squirtle, 12).
-DEF(squirtle, 15).
-# Skill1(squirtle, Tackle).
-# Skill2(squirtle, water Gun).
-# Wartortle (Lvl 15).
-
 rarity(pidgey, common).
-type(pidgey, flying).
-HP(pidgey, 30).
-ATK(pidgey, 14).
-DEF(pidgey, 10).
-# Skill1(pidgey, Tackle).
-# Skill2(pidgey, Gust).
-
 rarity(charmeleon, common).
-type(charmeleon, fire).
-HP(charmeleon, 65).
-ATK(charmeleon, 30).
-DEF(charmeleon, 25).
-
 rarity(wartortle,common).
-type(wartortle, water).
-HP(wartortle, 70).
-ATK(wartortle, 27).
-DEF(wartortle, 30).
-
 rarity(pikachu, rare).
-type(pikachu, electric).
-HP(pikachu, 30).
-ATK(pikachu, 16).
-DEF(pikachu, 10).
-# Thunder Skill1(pikachu, Sho)ck
-# Skill2(pikachu, Quick Attack)
-# -
-
 rarity(geodude, rare).
-type(geodude, rock).
-HP(geodude, 30).
-ATK(geodude, 20).
-DEF(geodude, 25).
-# Skill1(geodude, Tackle).
-# Skill2(geodude, rock Throw).
-
-
 rarity(snorlax, epic).
-type(snorlax, normal).
-HP(snorlax, 70).
-ATK(snorlax, 30).
-DEF(snorlax, 20).
-# Skill1(snorlax, Tackle).
-# Skill2(snorlax, Rest).
-
-
 rarity(articuno, legendary).
-type(articuno, ice).
-HP(articuno, 60).
-ATK(articuno, 28).
-DEF(articuno, 35).
-# Skill1(articuno, Gust)
-# Skill2(articuno, ice Shard)
 
+type(charmander, fire).
+type(squirtle, water).
+type(pidgey, flying).
+type(charmeleon, fire).
+type(wartortle, water).
+type(pikachu, electric).
+type(geodude, rock).
+type(snorlax, normal).
+type(articuno, ice).
+
+hp(charmender, 35).
+hp(squirtle, 40).
+hp(pidgey, 30).
+hp(charmeleon, 65).
+hp(wartortle, 70).
+hp(pikachu, 30).
+hp(geodude, 30).
+hp(snorlax, 70).
+hp(articuno, 60).
+
+atk(charmender, 15).
+atk(squirtle, 12).
+atk(pidgey, 14).
+atk(charmeleon, 30).
+atk(wartortle, 27).
+atk(pikachu, 16).
+atk(geodude, 20).
+atk(snorlax, 30).
+atk(articuno, 28).
+
+def(charmender, 10).
+def(squirtle, 15).
+def(pidgey, 10).
+def(charmeleon, 25).
+def(wartortle, 30).
+def(pikachu, 10).
+def(geodude, 25).
+def(snorlax, 20).
+def(articuno, 35).
+
+skill1(carmander, scratch).
+skill1(squirtle, tackle).
+skill1(pidgey, tackle).
+skill1(pikachu, thunderShock).
+skill1(geodude, tackle).
+skill1(snorlax, tackle).
+skill1(articuno, gust).
+
+skill2(charmander, ember).
+skill2(squirtle, waterGun).
+skill2(pidgey, gust).
+skill2(pikachu, quickAttack).
+skill2(geodude, rockThrow).
+skill2(snorlax, rest).
+skill2(articuno, iceShard).
+
+evolution(charmander, charmeleon).
+evolution(squirtle, wartortle).

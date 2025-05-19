@@ -1,3 +1,5 @@
+:- include('fact.pl').
+
 :- dynamic(currentPokeExp/2). %currentPokeExp(Id, Exp)
 
 :- dynamic(currentEnemy/1). %currentEnemy(Id)
@@ -12,43 +14,43 @@
 :- dynamic(hpGainPercEffect/2). %hpGainPercEffect(Id, Perc, TurnsLeft)
 :- dynamic(failAttackEffect/2). %failAttackEffect(Id, Perc, TurnsLeft)
 
-superEfektif(Fire, Ice)
-superEfektif(Water, Fire)
-superEfektif(Water, Rock)
-superEfektif(Electric, Water)
-superEfektif(Electric, Flying)
-superEfektif(Rock, Fire)
-superEfektif(Rock, Flying)
-superEfektif(Rock, Ice)
-superEfektif(Ice, Flying)
+superEfektif(fire, ice).
+superEfektif(water, fire).
+superEfektif(water, rock).
+superEfektif(electric, water).
+superEfektif(electric, flying).
+superEfektif(rock, fire).
+superEfektif(rock, flying).
+superEfektif(rock, ice).
+superEfektif(ice, flying).
 
-tidakEfektif(Fire, Water)
-tidakEfektif(Fire, Rock)
-tidakEfektif(Fire, Fire)
-tidakEfektif(Water, Electric)
-tidakEfektif(Water, Water)
-tidakEfektif(Electric, Electric)
-tidakEfektif(Electric, Rock)
-tidakEfektif(Flying, Electric)
-tidakEfektif(Flying, Rock)
-tidakEfektif(Flying, Ice)
-tidakEfektif(Rock, Water)
-tidakEfektif(Rock, Rock)
-tidakEfektif(Ice, Fire)
-tidakEfektif(Ice, Rock)
-tidakEfektif(Ice, Water)
-tidakEfektif(Ice, Ice)
-tidakEfektif(Normal, Rock)
+tidakEfektif(fire, water).
+tidakEfektif(fire, rock).
+tidakEfektif(fire, fire).
+tidakEfektif(water, electric).
+tidakEfektif(water, water).
+tidakEfektif(electric, electric).
+tidakEfektif(electric, rock).
+tidakEfektif(flying, electric).
+tidakEfektif(flying, rock).
+tidakEfektif(flying, ice).
+tidakEfektif(rock, water).
+tidakEfektif(rock, rock).
+tidakEfektif(ice, fire).
+tidakEfektif(ice, rock).
+tidakEfektif(ice, water).
+tidakEfektif(ice, ice).
+tidakEfektif(normal, rock).
 
-baseExpRarity(Common, 20)
-baseExpRarity(Rare, 30)
-baseExpRarity(Epic, 40)
-baseExpRarity(Legendary, 50)
+baseExpRarity(common, 20).
+baseExpRarity(rare, 30).
+baseExpRarity(epic, 40).
+baseExpRarity(legendary, 50).
 
-baseExpGivenRarity(Common, 10)
-baseExpGivenRarity(Rare, 20)
-baseExpGivenRarity(Epic, 30)
-baseExpGivenRarity(Legendary, 40)
+baseExpGivenRarity(common, 10).
+baseExpGivenRarity(rare, 20).
+baseExpGivenRarity(epic, 30).
+baseExpGivenRarity(legendary, 40).
 
 modifierDamage(P1, P2, OldDamage, NewDamage) :-
     type(P1, T1),
@@ -71,12 +73,23 @@ modifierDamage(P1, P2, OldDamage, NewDamage) :-
     tidakEfektif(T1, T2),
     NewDamage is OldDamage / 2.
 
-level(0, Pokemon, 0)
-
 level(Exp, Pokemon, Level) :-
+    integer(Exp),
     rarity(Pokemon, Rarity),
     baseExpRarity(Rarity, BaseExp),
-    Exp >= Level * BaseExp,
-    Exp2 is Exp - Level * BaseExp,
-    Level(Exp2, Pokemon, Level2),
-    Level is Level2 + 1.
+    level_acc(Exp, BaseExp, 0, Level).
+level(Exp, Pokemon, Level) :-
+    integer(Level),
+    Level > 0,
+    rarity(Pokemon, Rarity),
+    baseExpRarity(Rarity, BaseExp),
+    L1 is Level - 1,
+    Exp is BaseExp * (L1 * Level) // 2.
+
+level_acc(Exp, BaseExp, Acc, Acc) :-
+    Exp < BaseExp * Acc.
+level_acc(Exp, BaseExp, Acc, Level) :-
+    Exp >= BaseExp * Acc,
+    Exp2 is Exp - BaseExp * Acc,
+    Acc2 is Acc + 1,
+    level_acc(Exp2, BaseExp, Acc2, Level).
