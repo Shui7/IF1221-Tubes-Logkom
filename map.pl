@@ -28,10 +28,10 @@ lcg(Max, R) :-
     A is 1664525,
     C is 12345,
     M is 2^32,
-    NextX is (A * X + C) mod M,
+    Next is (A * X + C) mod M,
     retractall(lcgState(_)),
-    assertz(lcgState(NextX)),
-    R is NextX mod Max.
+    assertz(lcgState(Next)),
+    R is Next mod Max.
 
 randomPosition(X,Y) :-
     mapSize(N),
