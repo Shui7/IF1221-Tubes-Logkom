@@ -46,8 +46,8 @@ isOccupied(X,Y) :-
     pokemonOnMap(_,X,Y,_).
 
 nextID(ID) :-
-    (idCounter(C) -> true ; C = 0),
-    ID is C + 1,
+    (idCounter(count) -> true ; count = 0),
+    ID is count + 1,
     retractall(idCounter(_)),
     assertz(idCounter(ID)).
 
