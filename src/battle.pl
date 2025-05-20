@@ -222,22 +222,22 @@ isEnemyFirst(PlayerDecision, EnemyDecision) :-
 applySkillEffect(Id, ember) :-
     retractall(hpLossEffect(Id, _, _)),
     assertz(hpLossEffect(Id, 3, 2)),
-    format("Applied burn to \n").
+    format("Applied burn to \n", []).
 
 applySkillEffect(Id, fireSpin) :-
     retractall(hpLossEffect(Id, _, _)),
     assertz(hpLossEffect(Id, 5, 2)),
-    format("Applied fire spin to \n").
+    format("Applied fire spin to \n", []).
 
 applySkillEffect(Id, bubble) :-
     retractall(bubbleEffect(Id, _)),
     assertz(bubbleEffect(Id, 100)),
-    format("Applied bubble to \n").
+    format("Applied bubble to \n", []).
 
 applySkillEffect(Id, thunderShock) :-
     retractall(failAttackEffect(Id, _, _)),
     assertz(failAttackEffect(Id, 30, 1)),
-    format("Applied paralyze to \n").
+    format("Applied paralyze to \n", []).
 
 /*
 PlayerDecision and EnemyDecision each correlates to:
@@ -302,6 +302,7 @@ processPlayer(PlayerDecision) :-
             skill1(PlayerPokemon, Skill1),
             calcAppliedDamage(PId, Skill1, EId, DamageToEnemy),
             format('Damage: ~d\n', [DamageToEnemy]),
+            ( applySkillEffect(EId, Skill1); true ),
             changeHp(EId, -DamageToEnemy)
         )
         ; true
@@ -322,6 +323,7 @@ processPlayer(PlayerDecision) :-
             pokemonOfId(PId, PlayerPokemon),
             skill2(PlayerPokemon, Skill2),
             calcAppliedDamage(PId, Skill2, EId, DamageToEnemy),
+            ( applySkillEffect(EId, Skill2); true ),
             format('Damage: ~d\n', [DamageToEnemy]),
             changeHp(EId, -DamageToEnemy)
         )
@@ -370,6 +372,7 @@ processEnemy(EnemyDecision) :-
             skill1(EnemyPokemon, Skill1),
             calcAppliedDamage(EId, Skill1, PId, DamageToPlayer),
             format('Damage: ~d\n', [DamageToPlayer]),
+            ( applySkillEffect(PId, Skill1); true ),
             changeHp(PId, -DamageToPlayer)
         )
         ; true
@@ -391,6 +394,7 @@ processEnemy(EnemyDecision) :-
             skill2(EnemyPokemon, Skill2),
             calcAppliedDamage(EId, Skill2, PId, DamageToPlayer),
             format('Damage: ~d\n', [DamageToPlayer]),
+            ( applySkillEffect(PId, Skill2); true ),
             changeHp(PId, -DamageToPlayer)
         )
         ; true
