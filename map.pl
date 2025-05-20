@@ -68,6 +68,9 @@ moveUp :-
     NewPos > 0,
     retractall(playerPosition(_, _)),
     assertz(playerPosition(X, NewPos)).
+moveUp :-
+    write('Gagal bergerak ke atas!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveRight :- 
     playerPosition(X, Y), 
@@ -76,6 +79,9 @@ moveRight :-
     NewPos =< N,
     retractall(playerPosition(_, _)),
     assertz(playerPosition(NewPos, Y)).
+moveRight :-
+    write('Gagal bergerak ke kanan!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveLeft :- 
     playerPosition(X, Y), 
@@ -84,11 +90,18 @@ moveLeft :-
     NewPos > 0,
     retractall(playerPosition(_, _)),
     assertz(playerPosition(NewPos, Y)).
+moveLeft :-
+    write('Gagal bergerak ke kiri!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveDown :-         
-    playerPosition(X, Y), 
+    playerPosition(X, Y),
     NewPos is Y+1,
     mapSize(N),
     NewPos =< N,
     retractall(playerPosition(_, _)),
-    assertz(playerPosition(X, NewPos)).                         
+    assertz(playerPosition(X, NewPos)).
+moveDown :-
+    write('Gagal bergerak ke bawah!'), nl,
+    write('Kamu berada di tepi map, tidak bisa bergerak ke bawah!'), nl, !, fail.
+                 
