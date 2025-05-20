@@ -13,11 +13,10 @@ numberOfPokemon(epic, 3).
 numberOfPokemon(legendary, 1).
 
 listPokemon(Rarity, List) :-
-    setof(Species, rarity(Pokemon, Rarity), List).
+    setof(Species, rarity(Species, Rarity), List).
 
-randomNumber(Max, R) :-
-    random(N),  
-    R is floor(N*Max).
+randomNumber(Max, Result) :-
+    random(0, Max, Result).  
 
 randomPosition(X, Y) :-
     mapSize(N),
@@ -49,11 +48,11 @@ spawnPlayer :-
 
 spawnPokemon(_, 0).
 spawnPokemon(Rarity, N) :-
-    listPokemon(Rarity, listSpecies),
-    length(listSpecies, Len),
+    listPokemon(Rarity, ListSpecies),
+    length(ListSpecies, Len),
     Len > 0,
     randomNumber(Len, idx),
-    nth0(idx, listSpecies, Species),
+    nth0(idx, ListSpecies, Species),
     repeat,
     randomPosition(X, Y),
     \+isOccupied(X, Y),
@@ -61,3 +60,4 @@ spawnPokemon(Rarity, N) :-
     assertz(pokemonOnMap(ID, X, Y, Species)),
     RemainingPokemon is N - 1,
     spawnPokemon(Rarity, RemainingPokemon).
+    
