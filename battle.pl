@@ -10,7 +10,7 @@
 :- dynamic(hpGainPercEffect/3). % hpGainPercEffect(Id, Perc, TurnsLeft)
 :- dynamic(failAttackEffect/3). % failAttackEffect(Id, Perc, TurnsLeft)
 :- dynamic(defendEffect/3). % defendEffect(Id, Perc, TurnsLeft)
-:- dynamic(bubbleEffect/2). % defendEffect(Id)
+:- dynamic(bubbleEffect/2). % bubbleEffect(Id, TurnsLeft)
 
 :- dynamic(currHp/2). % currHp(Id, HP)
 
@@ -219,6 +219,26 @@ isEnemyFirst(PlayerDecision, EnemyDecision) :-
     EnemyDecision == 2,
     PlayerDecision \= 2.
 
+applySkillEffect(Id, ember) :-
+    retractall(hpLossEffect(Id, _, _)),
+    assertz(hpLossEffect(Id, 3, 2)),
+    format("Applied burn to \n").
+
+applySkillEffect(Id, fireSpin) :-
+    retractall(hpLossEffect(Id, _, _)),
+    assertz(hpLossEffect(Id, 5, 2)),
+    format("Applied fire spin to \n").
+
+applySkillEffect(Id, bubble) :-
+    retractall(bubbleEffect(Id, _)),
+    assertz(bubbleEffect(Id, 100)),
+    format("Applied bubble to \n").
+
+applySkillEffect(Id, thunderShock) :-
+    retractall(failAttackEffect(Id, _, _)),
+    assertz(failAttackEffect(Id, 30, 1)),
+    format("Applied paralyze to \n").
+
 /*
 PlayerDecision and EnemyDecision each correlates to:
 1. attack
@@ -268,6 +288,7 @@ processPlayer(PlayerDecision) :-
     PlayerDecision == 3,
     write('P menggunakan skill 1!\n'),
     playerBattlePokemon(PId),
+    enemyBattlePokemon(EId),
     (   
         ( 
             (
@@ -279,9 +300,9 @@ processPlayer(PlayerDecision) :-
         -> (            
             pokemonOfId(PId, PlayerPokemon),
             skill1(PlayerPokemon, Skill1),
-            calcAppliedDamage(PId, Skill1, enemyBattlePokemon, DamageToEnemy),
+            calcAppliedDamage(PId, Skill1, EId, DamageToEnemy),
             format('Damage: ~d\n', [DamageToEnemy]),
-            changeHp(enemyBattlePokemon, -DamageToEnemy)
+            changeHp(EId, -DamageToEnemy)
         )
         ; true
     ).
@@ -289,6 +310,7 @@ processPlayer(PlayerDecision) :-
 processPlayer(PlayerDecision) :-
     PlayerDecision == 4,
     write('P menggunakan skill 2!\n'),
+    enemyBattlePokemon(EId),
     playerBattlePokemon(PId),
     (   
         ( 
@@ -299,9 +321,9 @@ processPlayer(PlayerDecision) :-
         -> (            
             pokemonOfId(PId, PlayerPokemon),
             skill2(PlayerPokemon, Skill2),
-            calcAppliedDamage(PId, Skill2, enemyBattlePokemon, DamageToEnemy),
+            calcAppliedDamage(PId, Skill2, EId, DamageToEnemy),
             format('Damage: ~d\n', [DamageToEnemy]),
-            changeHp(enemyBattlePokemon, -DamageToEnemy)
+            changeHp(EId, -DamageToEnemy)
         )
         ; true
     ).
