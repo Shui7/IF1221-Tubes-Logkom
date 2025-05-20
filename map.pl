@@ -51,8 +51,8 @@ spawnPokemon(Rarity, N) :-
     listPokemon(Rarity, ListSpecies),
     length(ListSpecies, Len),
     Len > 0,
-    randomNumber(Len, idx),
-    nth0(idx, ListSpecies, Species),
+    randomNumber(Len, Idx),
+    nth0(Idx, ListSpecies, Species),
     repeat,
     randomPosition(X, Y),
     \+isOccupied(X, Y),
@@ -60,4 +60,35 @@ spawnPokemon(Rarity, N) :-
     assertz(pokemonOnMap(ID, X, Y, Species)),
     RemainingPokemon is N - 1,
     spawnPokemon(Rarity, RemainingPokemon).
-    
+
+moveUp :- 
+    playerPosition(X, Y), 
+    NewPos is Y-1,
+    mapSize(N),
+    NewPos > 0,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(X, NewPos)).
+
+moveRight :- 
+    playerPosition(X, Y), 
+    NewPos is X+1,
+    mapSize(N),
+    NewPos =< N,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(NewPos, Y)).
+
+moveLeft :- 
+    playerPosition(X, Y), 
+    NewPos is X-1,
+    mapSize(N),
+    NewPos > 0,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(NewPos, Y)).
+
+moveDown :-         
+    playerPosition(X, Y), 
+    NewPos is Y+1,
+    mapSize(N),
+    NewPos =< N,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(X, NewPos)).                         
