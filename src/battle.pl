@@ -103,7 +103,7 @@ calcAppliedDamage(Id1, _, Damage) :-
     \+ bubbleEffect(Id1, _),    
     pokemonOfId(Id1, P2),    
     atk(Id1, Atk),
-    Damage1 is Atk, % Temporary
+    Damage1 is Atk // Def // 5,
     modifierType(P2, Damage1, Damage).
 
 /* Standard attack, attacker has bubble effect */
@@ -111,7 +111,7 @@ calcAppliedDamage(Id1, _, Damage) :-
     bubbleEffect(Id1, _),    
     pokemonOfId(Id1, P2),    
     atk(Id1, Atk),
-    Damage1 is (Atk - 3), % Temporary
+    Damage1 is (Atk - 3) // Def // 5,
     modifierType(P2, Damage1, Damage).
 
 level(Exp, Pokemon, Level) :-
@@ -202,18 +202,6 @@ changeHp(Id, Difference) :-
     retract(currHp(Id, OldHp)),
     assertz(currHp(Id, NewHp)),
     format('HP tersisa ~d\n', [NewHp]).
-
-isEnemyFirst(_PlayerDecision, EnemyDecision) :-
-    EnemyDecision == 3,
-    enemyBattlePokemon(EId),
-    pokemonOfId(EId, EnemyPokemon),
-    skill1(EnemyPokemon, quickAttack).
-
-isEnemyFirst(_PlayerDecision, EnemyDecision) :-
-    EnemyDecision == 4,
-    enemyBattlePokemon(EId),
-    pokemonOfId(EId, EnemyPokemon),
-    skill2(EnemyPokemon, quickAttack).
 
 isEnemyFirst(PlayerDecision, EnemyDecision) :-
     EnemyDecision == 2,
