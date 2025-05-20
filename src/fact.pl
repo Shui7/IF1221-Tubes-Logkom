@@ -12,15 +12,15 @@ pokemon(geodude).
 pokemon(snorlax).
 pokemon(articuno).
 
-pokemon(charmender, "Charmender").
-pokemon(squirtle, "Squirtle").
-pokemon(pidgey, "Pidgey").
-pokemon(charmeleon, "Charmeleon").
-pokemon(wartortle, "Wartortle").
-pokemon(pikachu, "Pikachu").
-pokemon(geodude, "Geodude").
-pokemon(snorlax, "Snorlax").
-pokemon(articuno, "Articuno").
+pokemonName(charmender, "Charmender").
+pokemonName(squirtle, "Squirtle").
+pokemonName(pidgey, "Pidgey").
+pokemonName(charmeleon, "Charmeleon").
+pokemonName(wartortle, "Wartortle").
+pokemonName(pikachu, "Pikachu").
+pokemonName(geodude, "Geodude").
+pokemonName(snorlax, "Snorlax").
+pokemonName(articuno, "Articuno").
 
 rarity(charmander, common).
 rarity(squirtle, common).
