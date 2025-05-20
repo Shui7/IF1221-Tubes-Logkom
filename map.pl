@@ -51,8 +51,8 @@ spawnPokemon(Rarity, N) :-
     listPokemon(Rarity, ListSpecies),
     length(ListSpecies, Len),
     Len > 0,
-    randomNumber(Len, idx),
-    nth0(idx, ListSpecies, Species),
+    randomNumber(Len, Idx),
+    nth0(Idx, ListSpecies, Species),
     repeat,
     randomPosition(X, Y),
     \+isOccupied(X, Y),
@@ -60,4 +60,48 @@ spawnPokemon(Rarity, N) :-
     assertz(pokemonOnMap(ID, X, Y, Species)),
     RemainingPokemon is N - 1,
     spawnPokemon(Rarity, RemainingPokemon).
-    
+
+moveUp :- 
+    playerPosition(X, Y), 
+    NewPos is Y-1,
+    mapSize(N),
+    NewPos > 0,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(X, NewPos)).
+moveUp :-
+    write('Gagal bergerak ke atas!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+
+moveRight :- 
+    playerPosition(X, Y), 
+    NewPos is X+1,
+    mapSize(N),
+    NewPos =< N,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(NewPos, Y)).
+moveRight :-
+    write('Gagal bergerak ke kanan!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+
+moveLeft :- 
+    playerPosition(X, Y), 
+    NewPos is X-1,
+    mapSize(N),
+    NewPos > 0,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(NewPos, Y)).
+moveLeft :-
+    write('Gagal bergerak ke kiri!'), nl,
+    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+
+moveDown :-         
+    playerPosition(X, Y),
+    NewPos is Y+1,
+    mapSize(N),
+    NewPos =< N,
+    retractall(playerPosition(_, _)),
+    assertz(playerPosition(X, NewPos)).
+moveDown :-
+    write('Gagal bergerak ke bawah!'), nl,
+    write('Kamu berada di tepi map, tidak bisa bergerak ke bawah!'), nl, !, fail.
+                 
