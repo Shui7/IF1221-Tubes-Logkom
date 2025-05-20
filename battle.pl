@@ -181,12 +181,12 @@ switch(_IdDeck, _IdTas) :-
     % If tas is already implemented
 
 skill(SkillOrder) :-
-    SkillOrder == 0,
+    SkillOrder == 1,
     isInBattle(1),
     enemyTurn(3).
 
 skill(SkillOrder) :-
-    SkillOrder == 1,
+    SkillOrder == 2,
     isInBattle(1),
     enemyTurn(4).
 
