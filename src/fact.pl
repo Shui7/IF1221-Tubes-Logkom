@@ -2,7 +2,7 @@
 
 /* Static variable*/
 /* Deklarasi Species Pokemon */
-pokemon(charmender).
+pokemon(charmander).
 pokemon(squirtle).
 pokemon(pidgey).
 pokemon(charmeleon).
@@ -12,7 +12,7 @@ pokemon(geodude).
 pokemon(snorlax).
 pokemon(articuno).
 
-pokemonName(charmender, "Charmender").
+pokemonName(charmander, "Charmander").
 pokemonName(squirtle, "Squirtle").
 pokemonName(pidgey, "Pidgey").
 pokemonName(charmeleon, "Charmeleon").
@@ -42,7 +42,7 @@ type(geodude, rock).
 type(snorlax, normal).
 type(articuno, ice).
 
-baseHp(charmender, 35).
+baseHp(charmander, 35).
 baseHp(squirtle, 40).
 baseHp(pidgey, 30).
 baseHp(charmeleon, 65).
@@ -52,7 +52,7 @@ baseHp(geodude, 30).
 baseHp(snorlax, 70).
 baseHp(articuno, 60).
 
-baseAtk(charmender, 15).
+baseAtk(charmander, 15).
 baseAtk(squirtle, 12).
 baseAtk(pidgey, 14).
 baseAtk(charmeleon, 30).
@@ -62,7 +62,7 @@ baseAtk(geodude, 20).
 baseAtk(snorlax, 30).
 baseAtk(articuno, 28).
 
-baseDef(charmender, 10).
+baseDef(charmander, 10).
 baseDef(squirtle, 15).
 baseDef(pidgey, 10).
 baseDef(charmeleon, 25).
@@ -72,9 +72,11 @@ baseDef(geodude, 25).
 baseDef(snorlax, 20).
 baseDef(articuno, 35).
 
-skill1(carmander, scratch).
+skill1(charmander, scratch).
 skill1(squirtle, tackle).
 skill1(pidgey, tackle).
+skill1(charmeleon, ember).
+skill1(wartortle, waterGun).
 skill1(pikachu, thunderShock).
 skill1(geodude, tackle).
 skill1(snorlax, tackle).
@@ -83,6 +85,8 @@ skill1(articuno, gust).
 skill2(charmander, ember).
 skill2(squirtle, waterGun).
 skill2(pidgey, gust).
+skill2(charmeleon, fireSpin).
+skill2(wartortle, bubble).
 skill2(pikachu, quickAttack).
 skill2(geodude, rockThrow).
 skill2(snorlax, rest).

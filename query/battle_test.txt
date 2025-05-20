@@ -1,7 +1,13 @@
-assertz(pokemonOfId(0, pikachu)).
-assertz(pokemonOfId(1, squirtle)).
-assertz(levelOfId(0, 5)).
-assertz(levelOfId(1, 5)).
-assertz(playerBattlePokemon(0)).
-assertz(enemyBattlePokemon(1)).
-enterBattle.
+ember and bubble effect:
+  assertz(pokemonOfId(0, charmander)).
+  assertz(pokemonOfId(1, wartortle)).
+  assertz(levelOfId(0, 5)).
+  assertz(levelOfId(1, 5)).
+  assertz(playerBattlePokemon(0)).
+  assertz(enemyBattlePokemon(1)).
+  enterBattle.
+  processBattle(4,1).
+  processBattle(3,1).
+  processBattle(3,2).
+  processBattle(3,4).
+  processBattle(3,1).
