@@ -4,6 +4,7 @@
 :- dynamic(grassPosition/2).
 :- dynamic(idCounter/1).
 :- dynamic(pokemonOnMap/4).
+:- dynamic(pokemonEntity/2).
 
 mapSize(8).
 mapGrassSize(32).
@@ -57,6 +58,7 @@ spawnPokemon(Rarity, N) :-
     randomPosition(X, Y),
     \+isOccupied(X, Y),
     nextID(ID),
+    asserta(pokemonEntity(ID, Species)),
     assertz(pokemonOnMap(ID, X, Y, Species)),
     RemainingPokemon is N - 1,
     spawnPokemon(Rarity, RemainingPokemon).
