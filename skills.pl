@@ -1,16 +1,16 @@
 
-skill(tackle).
-skill(scratch).
-skill(ember). % 10% Burn (target -3 HP/turn selama 2 turn)
-skill(waterGun).
-skill(gust). 
-skill(fireSpin). % Target -5 HP/turn selama 2 turn.
-skill(bubble). % 10% turunkan ATK lawan (-3 ATK permanen battle)
-skill(thunderShock). % 10% Paralyze (target 20% gagal serang)
-skill(quickAttack). % Menyerang pertama.
-skill(rockThrow).
-skill(rest). % Pulihkan 40% Max HP, tidur 1 turn (skip).
-skill(iceShard). % Menyerang pertama.
+skillName(tackle).
+skillName(scratch).
+skillName(ember). % 10% Burn (target -3 HP/turn selama 2 turn)
+skillName(waterGun).
+skillName(gust). 
+skillName(fireSpin). % Target -5 HP/turn selama 2 turn.
+skillName(bubble). % 10% turunkan ATK lawan (-3 ATK permanen battle)
+skillName(thunderShock). % 10% Paralyze (target 20% gagal serang)
+skillName(quickAttack). % Menyerang pertama.
+skillName(rockThrow).
+skillName(rest). % Pulihkan 40% Max HP, tidur 1 turn (skip).
+skillName(iceShard). % Menyerang pertama.
 
 skillType(tackle,normal).
 skillType(scratch,normal).

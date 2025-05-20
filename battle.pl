@@ -1,16 +1,21 @@
 :- include('fact.pl').
 :- include('skills.pl').
+:- include('util.pl').
 
-:- dynamic(currentEnemy/1). %currentEnemy(Id)
-:- dynamic(pickedPokemon/1). %pickedPokemon(Id)
-:- dynamic(isInBattle/1). %isInBattle(IB) # 0 is not in battle, 1 is in battle.
+:- dynamic(enemyBattlePokemon/1). % enemyBattlePokemon(Id)
+:- dynamic(playerBattlePokemon/1). % playerBattlePokemon(Id)
+:- dynamic(isInBattle/1). % isInBattle(IB) # 0 is not in battle, 1 is in battle.
 
-:- dynamic(hpLossEffect/2). %hpLossEffect(Id, Amount, TurnsLeft)
-:- dynamic(hpGainPercEffect/2). %hpGainPercEffect(Id, Perc, TurnsLeft)
-:- dynamic(failAttackEffect/2). %failAttackEffect(Id, Perc, TurnsLeft)
+:- dynamic(hpLossEffect/3). % hpLossEffect(Id, Amount, TurnsLeft)
+:- dynamic(hpGainPercEffect/3). % hpGainPercEffect(Id, Perc, TurnsLeft)
+:- dynamic(failAttackEffect/3). % failAttackEffect(Id, Perc, TurnsLeft)
+:- dynamic(defendEffect/3). % defendEffect(Id, Perc, TurnsLeft)
+:- dynamic(bubbleEffect/2). % defendEffect(Id)
 
-pokemonOfId(Id, Pokemon) :- !. # Temporary
-levelOfId(Id, Pokemon) :- !. # Temporary
+:- dynamic(currHp/2). % currHp(Id, HP)
+
+:- dynamic(pokemonOfId/2). % Temporary Id, Pokemon
+:- dynamic(levelOfId/2). % Temporary Id, Level
 
 superEfektif(fire, ice).
 superEfektif(water, fire).
@@ -50,6 +55,8 @@ baseExpGivenRarity(rare, 20).
 baseExpGivenRarity(epic, 30).
 baseExpGivenRarity(legendary, 40).
 
+modifierType(_, OldDamage, OldDamage).
+
 modifierType(S1, P2, OldDamage, NewDamage) :-    
     skillType(S1, T1),
     type(P2, T2),
@@ -71,14 +78,41 @@ modifierType(S1, P2, OldDamage, NewDamage) :-
     tidakEfektif(T1, T2),
     NewDamage is OldDamage / 2.
 
-appliedDamage(Id1, S1, Id2, Damage) :-    
-    pokemonOfId(Id1, P1),
+/* Skill attack */
+calcAppliedDamage(Id1, S1, Id2, Damage) :-    
+    \+ bubbleEffect(Id1, _),    
     pokemonOfId(Id1, P2),
     skillPower(S1, Power),
-    currAtk(Id1, Atk),
-    currDef(Id2, Def),
+    atk(Id1, Atk),
+    def(Id2, Def),
     Damage1 is Power * Atk // Def // 5,
     modifierType(S1, P2, Damage1, Damage).
+
+/* Skill attack, attacker has bubble effect */
+calcAppliedDamage(Id1, S1, Id2, Damage) :-    
+    bubbleEffect(Id1, _),    
+    pokemonOfId(Id1, P2),
+    skillPower(S1, Power),
+    atk(Id1, Atk),
+    def(Id2, Def),
+    Damage1 is Power * (Atk - 3) // Def // 5,
+    modifierType(S1, P2, Damage1, Damage).
+
+/* Standard attack */
+calcAppliedDamage(Id1, _, Damage) :-
+    \+ bubbleEffect(Id1, _),    
+    pokemonOfId(Id1, P2),    
+    atk(Id1, Atk),
+    Damage1 is Atk, % Temporary
+    modifierType(P2, Damage1, Damage).
+
+/* Standard attack, attacker has bubble effect */
+calcAppliedDamage(Id1, _, Damage) :-
+    bubbleEffect(Id1, _),    
+    pokemonOfId(Id1, P2),    
+    atk(Id1, Atk),
+    Damage1 is (Atk - 3), % Temporary
+    modifierType(P2, Damage1, Damage).
 
 level(Exp, Pokemon, Level) :-
     integer(Exp),
@@ -108,55 +142,276 @@ expGained(Id, Exp) :-
     baseExpGivenRarity(Rarity, BaseExp),
     Exp is BaseExp + Level * 2.
 
-currHp(Id1, HP) :-
-    pokemonOfId(Id1, P),
-    hp(P, HP1),
+hp(Id, HP) :-
+    pokemonOfId(Id, P),
+    levelOfId(Id, Level),
+    baseHp(P, HP1),
     HP is HP1 + 2 * (Level - 5).
 
-currAtk(Id1, Atk) :-
-    pokemonOfId(Id1, P),
-    atk(P, ATK1),
+atk(Id, Atk) :-
+    pokemonOfId(Id, P),
+    levelOfId(Id, Level),
+    baseAtk(P, ATK1),
     Atk is ATK1 + (Level - 5).
 
-currAtk(Id1, Def) :-
-    pokemonOfId(Id1, P),
-    def(P, DEF1),
+def(Id, Def) :-
+    \+ defendEffect(Id, _, _),
+    pokemonOfId(Id, P),
+    levelOfId(Id, Level),
+    baseDef(P, DEF1),
     Def is DEF1 + (Level - 5).
+
+def(Id, Def) :-
+    defendEffect(Id, DefPerc, _),
+    levelOfId(Id, Level),
+    pokemonOfId(Id, P),
+    baseDef(P, DEF1),
+    Def is (DEF1 + (Level - 5) * (100 + DefPerc) // 100).
 
 attack :-
     isInBattle(1),    
-    enemyTurn(0).
+    enemyTurn(1).
 
 defend :-
     isInBattle(1),        
-    enemyTurn(1).
-
-switch(IdDeck, IdTas) :-
-    isInBattle(1),
-    # If tas is already implemented
-
-skill(SkillOrder) :-
-    SkillOrder = 0,
-    isInBattle(1),
     enemyTurn(2).
 
+switch(_IdDeck, _IdTas) :-
+    isInBattle(1).
+    % If tas is already implemented
+
 skill(SkillOrder) :-
-    SkillOrder = 0,
+    SkillOrder == 0,
     isInBattle(1),
     enemyTurn(3).
 
+skill(SkillOrder) :-
+    SkillOrder == 1,
+    isInBattle(1),
+    enemyTurn(4).
+
 enemyTurn(PlayerDecision) :-
     isInBattle(1),
-    # bla bla bla
-    random(0, 5, EnemyDecision),
+    % bla bla bla
+    random(1, 5, EnemyDecision),
     processBattle(PlayerDecision, EnemyDecision).
 
-# PlayerDecision and EnemyDecision each correlates to:
-# 1. attack
-# 2. defend
-# 3. skill 1
-# 4. skill 2
-processBattle(PlayerDecision, EnemyDecision) :-
+changeHp(Id, Difference) :-
+    currHp(Id, OldHp),
+    clamp(OldHp + Difference, 0, OldHp, NewHp),
+    retract(currHp(Id, OldHp)),
+    assertz(currHp(Id, NewHp)),
+    write('HP tersisa '),
+    write(NewHp),
+    write('\n').
+
+isEnemyFirst(_PlayerDecision, EnemyDecision) :-
     EnemyDecision == 3,
+    enemyBattlePokemon(EId),
+    pokemonOfId(EId, EnemyPokemon),
+    skill1(EnemyPokemon, quickAttack).
+
+isEnemyFirst(_PlayerDecision, EnemyDecision) :-
+    EnemyDecision == 4,
+    enemyBattlePokemon(EId),
+    pokemonOfId(EId, EnemyPokemon),
+    skill2(EnemyPokemon, quickAttack).
+
+isEnemyFirst(PlayerDecision, EnemyDecision) :-
+    EnemyDecision == 2,
+    PlayerDecision \= 2.
+
+/*
+PlayerDecision and EnemyDecision each correlates to:
+1. attack
+2. defend
+3. skill 1
+4. skill 2
+*/
+processBattle(PlayerDecision, EnemyDecision) :-
+    isEnemyFirst(PlayerDecision, EnemyDecision),
+    processEnemy(EnemyDecision),
+    processPlayer(PlayerDecision),
+    battleTick.
+
+processBattle(PlayerDecision, EnemyDecision) :-
+    \+ isEnemyFirst(PlayerDecision, EnemyDecision),
+    processPlayer(PlayerDecision),
+    processEnemy(EnemyDecision),
+    battleTick.
+
+processPlayer(PlayerDecision) :-
+    PlayerDecision == 1,
+    write('P menyerang E\n'),
+    playerBattlePokemon(PId),
+    (
+        (
+            failAttackEffect(PId, FailPerc, _),
+            random(0, 100, X),
+            X =< FailPerc
+        ) ; \+ failAttackEffect(PId, FailPerc, _)
+        -> (
+            enemyBattlePokemon(EId),
+            calcAppliedDamage(PId, EId, DamageToEnemy),
+            changeHp(EId, -DamageToEnemy)
+        )
+        ; true
+    ).
+
+processPlayer(PlayerDecision) :-
+    PlayerDecision == 2,
+    write('P dalam posisi bertahan! Defense naik 30% untuk 1 turn.\n'),
+    playerBattlePokemon(PId),
+    retractall(defendEffect(PId, _, _)),
+    assertz(defendEffect(PId, 30, 1)).
+
+processPlayer(PlayerDecision) :-
+    PlayerDecision == 3,
+    write('P menggunakan skill 1!\n'),
+    playerBattlePokemon(PId),
+    (   
+        ( 
+            (
+                failAttackEffect(PId, FailPerc, _),
+                random(0, 100, X),
+                X =< FailPerc
+            ) ; \+ failAttackEffect(PId, FailPerc, _)
+        ) 
+        -> (            
+            skill1(PId, Skill1),
+            calcAppliedDamage(PId, Skill1, enemyBattlePokemon, DamageToEnemy),
+            changeHp(enemyBattlePokemon, -DamageToEnemy)
+        )
+        ; true
+    ).
+
+processPlayer(PlayerDecision) :-
+    PlayerDecision == 4,
+    write('P menggunakan skill 2!\n'),
+    playerBattlePokemon(PId),
+    (   
+        ( 
+            failAttackEffect(PId, FailPerc, _),
+            random(0, 100, X),
+            X =< FailPerc
+        ) ; \+ failAttackEffect(PId, FailPerc, _)
+        -> (            
+            skill2(PId, Skill2),
+            calcAppliedDamage(PId, Skill2, enemyBattlePokemon, DamageToEnemy),
+            changeHp(enemyBattlePokemon, -DamageToEnemy)
+        )
+        ; true
+    ).
 
 processEnemy(EnemyDecision) :-
+    EnemyDecision == 1,
+    write('E menyerang P\n'),
+    enemyBattlePokemon(EId),
+    playerBattlePokemon(PId),
+    (   
+        ( 
+            failAttackEffect(EId, FailPerc, _),
+            random(0, 100, X),
+            X =< FailPerc
+        ) ; \+ failAttackEffect(PId, FailPerc, _)
+        -> (
+            calcAppliedDamage(EId, PId, DamageToPlayer),
+            changeHp(PId, -DamageToPlayer)
+        ) ; \+ failAttackEffect(EId, FailPerc, _)
+        ; true
+    ).    
+
+processEnemy(EnemyDecision) :-
+    EnemyDecision == 2,
+    write('E dalam posisi bertahan! Defense naik 30% untuk 1 turn.\n'),
+    enemyBattlePokemon(EId),
+    retractall(defendEffect(EId, _, _)),
+    assertz(defendEffect(EId, 30, 1)).
+
+processEnemy(EnemyDecision) :-
+    EnemyDecision == 3,    
+    write('E menggunakan skill 1!\n'),
+    enemyBattlePokemon(EId),
+    playerBattlePokemon(PId),
+    (   
+        ( 
+            failAttackEffect(EId, FailPerc, _),
+            random(0, 100, X),
+            X =< FailPerc
+        ) ; \+ failAttackEffect(EId, FailPerc, _)
+        -> (            
+            skill1(EId, Skill1),
+            calcAppliedDamage(EId, Skill1, PId, DamageToPlayer),
+            changeHp(PId, -DamageToPlayer)
+        )
+        ; true
+    ).    
+
+processEnemy(EnemyDecision) :-
+    EnemyDecision == 4,
+    write('E menggunakan skill 2!\n'),
+    enemyBattlePokemon(EId),
+    playerBattlePokemon(PId),
+    (   
+        ( 
+            failAttackEffect(EId, FailPerc, _),
+            random(0, 100, X),
+            X =< FailPerc
+        ) ; \+ failAttackEffect(EId, FailPerc, _)
+        -> (            
+            skill2(EId, Skill2),
+            calcAppliedDamage(EId, Skill2, PId, DamageToPlayer),
+            changeHp(PId, -DamageToPlayer)
+        )
+        ; true
+    ).        
+
+battleTick :-
+    isInBattle(1),    
+    % apply effects
+    ( hpGainPercEffect(Id, Perc, TurnsLeft),
+      currHp(Id, HP),
+      changeHp(Id, HP * Perc // 100)
+    ; true ),
+    ( hpLossEffect(Id, Amount, TurnsLeft),
+      changeHp(Id, -Amount)
+    ; true ),
+    % decrement each effect
+    ( hpLossEffect(Id, Amount, TurnsLeft) ->
+        retract(hpLossEffect(Id, Amount, TurnsLeft)),
+        (TurnsLeft > 1 -> assertz(hpLossEffect(Id, Amount, TurnsLeft - 1)) ; true)
+    ; true ),
+    ( hpGainPercEffect(Id, Perc, TurnsLeft) ->
+        retract(hpGainPercEffect(Id, Perc, TurnsLeft)),
+        (TurnsLeft > 1 -> assertz(hpGainPercEffect(Id, Perc, TurnsLeft - 1)) ; true)
+    ; true ),
+    ( failAttackEffect(Id, Perc, TurnsLeft) ->
+        retract(failAttackEffect(Id, Perc, TurnsLeft)),
+        (TurnsLeft > 1 -> assertz(failAttackEffect(Id, Perc, TurnsLeft - 1)) ; true)
+    ; true ),
+    ( defendEffect(Id, Perc, TurnsLeft) ->
+        retract(defendEffect(Id, Perc, TurnsLeft)),
+        (TurnsLeft > 1 -> assertz(defendEffect(Id, Perc, TurnsLeft - 1)) ; true)
+    ; true ),
+    ( bubbleEffect(Id, TurnsLeft) ->
+        retract(bubbleEffect(Id, TurnsLeft)),
+        (TurnsLeft > 1 -> assertz(bubbleEffect(Id, TurnsLeft - 1)) ; true)
+    ; true ).
+
+enterBattle :-
+    retractall(isInBattle(0)),
+    assertz(isInBattle(1)),
+    retractall(hpLossEffect(_, _, _)),
+    retractall(hpGainPercEffect(_, _, _)),
+    retractall(failAttackEffect(_, _, _)),
+    retractall(defendEffect(_, _, _)),
+    retractall(bubbleEffect(_, _)),
+    retractall(currHp(_, _)),  
+    playerBattlePokemon(PId),
+    enemyBattlePokemon(EId),  
+    ( currHp(PId, _) -> true ;         
+        hp(PId, HP1),
+        assertz(currHp(PId, HP1)) ),
+    ( currHp(EId, _) -> true ;         
+        hp(EId, HP2),
+        assertz(currHp(EId, HP2)) ).

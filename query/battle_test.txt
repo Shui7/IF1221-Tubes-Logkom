@@ -1,0 +1,7 @@
+assertz(pokemonOfId(0, pikachu)).
+assertz(pokemonOfId(1, squirtle)).
+assertz(levelOfId(0, 5)).
+assertz(levelOfId(1, 5)).
+assertz(playerBattlePokemon(0)).
+assertz(enemyBattlePokemon(1)).
+enterBattle.
