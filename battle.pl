@@ -69,14 +69,14 @@ modifierType(S1, P2, OldDamage, NewDamage) :-
     type(P2, T2),
     superEfektif(T1, T2),
     \+ tidakEfektif(T1, T2),
-    NewDamage is OldDamage  + (OldDamage / 2).
+    NewDamage is OldDamage  + (OldDamage // 2).
 
 modifierType(S1, P2, OldDamage, NewDamage) :-
     skillType(S1, T1),
     type(P2, T2),
     \+ superEfektif(T1, T2),
     tidakEfektif(T1, T2),
-    NewDamage is OldDamage / 2.
+    NewDamage is OldDamage // 2.
 
 /* Skill attack */
 calcAppliedDamage(Id1, S1, Id2, Damage) :-    
@@ -198,12 +198,10 @@ enemyTurn(PlayerDecision) :-
 
 changeHp(Id, Difference) :-
     currHp(Id, OldHp),
-    clamp(OldHp + Difference, 0, OldHp, NewHp),
+    clamp(OldHp + Difference, 0, 100000, NewHp),
     retract(currHp(Id, OldHp)),
     assertz(currHp(Id, NewHp)),
-    write('HP tersisa '),
-    write(NewHp),
-    write('\n').
+    format('HP tersisa ~d\n', [NewHp]).
 
 isEnemyFirst(_PlayerDecision, EnemyDecision) :-
     EnemyDecision == 3,
@@ -253,6 +251,7 @@ processPlayer(PlayerDecision) :-
         -> (
             enemyBattlePokemon(EId),
             calcAppliedDamage(PId, EId, DamageToEnemy),
+            format('Damage: ~d\n', [DamageToEnemy]),
             changeHp(EId, -DamageToEnemy)
         )
         ; true
@@ -278,8 +277,10 @@ processPlayer(PlayerDecision) :-
             ) ; \+ failAttackEffect(PId, FailPerc, _)
         ) 
         -> (            
-            skill1(PId, Skill1),
+            pokemonOfId(PId, PlayerPokemon),
+            skill1(PlayerPokemon, Skill1),
             calcAppliedDamage(PId, Skill1, enemyBattlePokemon, DamageToEnemy),
+            format('Damage: ~d\n', [DamageToEnemy]),
             changeHp(enemyBattlePokemon, -DamageToEnemy)
         )
         ; true
@@ -296,8 +297,10 @@ processPlayer(PlayerDecision) :-
             X =< FailPerc
         ) ; \+ failAttackEffect(PId, FailPerc, _)
         -> (            
-            skill2(PId, Skill2),
+            pokemonOfId(PId, PlayerPokemon),
+            skill2(PlayerPokemon, Skill2),
             calcAppliedDamage(PId, Skill2, enemyBattlePokemon, DamageToEnemy),
+            format('Damage: ~d\n', [DamageToEnemy]),
             changeHp(enemyBattlePokemon, -DamageToEnemy)
         )
         ; true
@@ -316,6 +319,7 @@ processEnemy(EnemyDecision) :-
         ) ; \+ failAttackEffect(PId, FailPerc, _)
         -> (
             calcAppliedDamage(EId, PId, DamageToPlayer),
+            format('Damage: ~d\n', [DamageToPlayer]),
             changeHp(PId, -DamageToPlayer)
         ) ; \+ failAttackEffect(EId, FailPerc, _)
         ; true
@@ -340,8 +344,10 @@ processEnemy(EnemyDecision) :-
             X =< FailPerc
         ) ; \+ failAttackEffect(EId, FailPerc, _)
         -> (            
-            skill1(EId, Skill1),
+            pokemonOfId(EId, EnemyPokemon),
+            skill1(EnemyPokemon, Skill1),
             calcAppliedDamage(EId, Skill1, PId, DamageToPlayer),
+            format('Damage: ~d\n', [DamageToPlayer]),
             changeHp(PId, -DamageToPlayer)
         )
         ; true
@@ -358,9 +364,11 @@ processEnemy(EnemyDecision) :-
             random(0, 100, X),
             X =< FailPerc
         ) ; \+ failAttackEffect(EId, FailPerc, _)
-        -> (            
-            skill2(EId, Skill2),
+        -> (          
+            pokemonOfId(EId, EnemyPokemon),
+            skill2(EnemyPokemon, Skill2),
             calcAppliedDamage(EId, Skill2, PId, DamageToPlayer),
+            format('Damage: ~d\n', [DamageToPlayer]),
             changeHp(PId, -DamageToPlayer)
         )
         ; true
