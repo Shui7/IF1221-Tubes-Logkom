@@ -193,7 +193,8 @@ enemyTurn(PlayerDecision) :-
 
 changeHp(Id, Difference) :-
   currHp(Id, OldHp),
-  clamp(OldHp + Difference, 0, 100000, NewHp),
+  hp(Id, MaxHp),
+  clamp(OldHp + Difference, 0, MaxHp, NewHp),
   retract(currHp(Id, OldHp)), assertz(currHp(Id, NewHp)),
   pokemonOfId(Id, Pokemon), pokemonName(Pokemon, Name), hp(Id, MaxHp),
   format('HP ~s ~d/~d (~d)\n', [Name, NewHp, MaxHp, Difference]).
@@ -222,13 +223,13 @@ applySkillEffect(_, Id2, thunderShock) :-
   pokemonOfId(Id2, Pokemon), pokemonName(Pokemon, Name),
   format("Applied thunder shock to ~s for ~d turns \n", [Name, 1]).
 
-applySkillEffect(_, _, _) :- !.
-
 applySkillEffect(Id1, _, rest) :-
   hp(Id1, HP),
   changeHp(Id1, HP * 40 // 100),
   pokemonOfId(Id1, Pokemon), pokemonName(Pokemon, Name),
   format("~s takes a rest\n", [Name]).
+
+applySkillEffect(_, _, _) :- !.
 
 attackSucceeds(Id) :-
   failAttackEffect(Id, FailPerc, _), !,

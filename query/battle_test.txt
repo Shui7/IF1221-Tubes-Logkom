@@ -1,8 +1,8 @@
 ember and bubble effect:
   assertz(pokemonOfId(0, charmander)).
   assertz(pokemonOfId(1, wartortle)).
-  assertz(levelOfId(0, 5)).
-  assertz(levelOfId(1, 5)).
+  assertz(levelOfId(0, 100)).
+  assertz(levelOfId(1, 100)).
   assertz(playerBattlePokemon(0)).
   assertz(enemyBattlePokemon(1)).
   enterBattle.
@@ -11,3 +11,18 @@ ember and bubble effect:
   processBattle(3,2).
   processBattle(3,4).
   processBattle(3,1).
+
+thunder shock and rest effect:
+  assertz(pokemonOfId(0, pikachu)).
+  assertz(pokemonOfId(1, snorlax)).
+  assertz(levelOfId(0, 100)).
+  assertz(levelOfId(1, 100)).
+  assertz(playerBattlePokemon(0)).
+  assertz(enemyBattlePokemon(1)).
+  enterBattle.
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(1, 4).  
