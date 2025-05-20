@@ -58,7 +58,7 @@ spawnPokemon(Rarity, N) :-
     randomPosition(X, Y),
     \+isOccupied(X, Y),
     nextID(ID),
-    asserta(pokemonEntity(ID, Species)),
+    assertz(pokemonEntity(ID, Species)),
     assertz(pokemonOnMap(ID, X, Y, Species)),
     RemainingPokemon is N - 1,
     spawnPokemon(Rarity, RemainingPokemon).
