@@ -20,7 +20,7 @@
 :- dynamic(skillCooldown/3). % skillCooldown(Id, Skill, TurnsLeft)
 
 :- dynamic(pokemonOfId/2). % Temporary Id, Pokemon
-:- dynamic(levelOfId/2). % Temporary Id, Level
+:- dynamic(expOfId/2).
 
 superEfektif(fire, ice).
 superEfektif(water, fire).
@@ -140,6 +140,16 @@ expGained(Id, Exp) :-
   rarity(P, Rarity),
   baseExpGivenRarity(Rarity, BaseExp),
   Exp is BaseExp + Level * 2.
+
+levelOfId(Id, Level) :-
+  expOfId(Id, Exp), pokemonOfId(Id, Pokemon),
+  level(Exp, Pokemon, Level).
+
+gainExp(Id1, Id2) :-
+  expGained(Id2, ExpDiff), expOfId(Id1, OldExp),
+  retract(expOfId(Id1, OldExp)), assertz(Id1, OldExp + ExpDiff),
+  pokemonOfId(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, Level),
+  format('~s (Lv. ~d) gained ~d experience!', [Name, Level, ExpDiff]).
 
 hp(Id, HP) :-
   pokemonOfId(Id, P),
@@ -305,6 +315,7 @@ PlayerDecision and EnemyDecision each correlates to:
 processBattle(PlayerDecision, EnemyDecision) :-
   isEnemyFirst(PlayerDecision, EnemyDecision),
   processEnemy(EnemyDecision),
+  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
   battleWin, battleLost,
   processPlayer(PlayerDecision),
   battleTick.
@@ -312,6 +323,7 @@ processBattle(PlayerDecision, EnemyDecision) :-
 processBattle(PlayerDecision, EnemyDecision) :-
   \+ isEnemyFirst(PlayerDecision, EnemyDecision),
   processPlayer(PlayerDecision),
+  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
   battleWin, battleLost,
   processEnemy(EnemyDecision),
   battleTick.
@@ -429,6 +441,7 @@ battleWin :-
   currHp(EId, HP), HP =< 0, !,
   pokemonOfId(EId, Pokemon), pokemonName(Pokemon, Name),
   format('~s kalah!\n', [Name]),
+  forall(partyDeck(_, Id), gainExp(Id, EId)),
   battleExit.
 battleWin :- !.
 
@@ -439,6 +452,7 @@ battleLost :-
 battleLost :- !.
 
 battleTick :-
+  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
   battleWin, battleLost,
   isInBattle(1), !,
   % apply effects  

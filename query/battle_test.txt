@@ -1,8 +1,8 @@
 ember and bubble effect:
   assertz(pokemonOfId(0, charmander)).
   assertz(pokemonOfId(1, wartortle)).
-  assertz(levelOfId(0, 20)).
-  assertz(levelOfId(1, 20)).
+  assertz(expOfId(0, 200)).
+  assertz(expOfId(1, 200)).
   assertz(partyDeck(0, 0)).
   assertz(enemyBattlePokemon(1)).
   enterBattle.
@@ -16,8 +16,8 @@ ember and bubble effect:
 thunder shock and rest effect:
   assertz(pokemonOfId(0, pikachu)).
   assertz(pokemonOfId(1, snorlax)).
-  assertz(levelOfId(0, 20)).
-  assertz(levelOfId(1, 20)).
+  assertz(expOfId(0, 200)).
+  assertz(expOfId(1, 200)).
   assertz(partyDeck(0, 0)).
   assertz(enemyBattlePokemon(1)).
   enterBattle.
@@ -32,8 +32,8 @@ thunder shock and rest effect:
 mewtwo vs snorlax:
   assertz(pokemonOfId(0, snorlax)).
   assertz(pokemonOfId(1, mewtwo)).
-  assertz(levelOfId(0, 100)).
-  assertz(levelOfId(1, 20)).
+  assertz(expOfId(0, 1000)).
+  assertz(expOfId(1, 200)).
   assertz(partyDeck(0, 0)).
   assertz(enemyBattlePokemon(1)).
   enterBattle.
