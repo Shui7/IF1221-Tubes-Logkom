@@ -2,7 +2,7 @@
 :- include('skills.pl').
 :- include('util.pl').
 
-:- dynamic(partyDeck/2). % partyDeck(deckIdx, pokemonId), deckIdx = 1..4
+:- dynamic(partyDeck/2). % partyDeck(deckIdx, pokemonId), deckIdx = 0..3
 
 :- dynamic(enemyBattlePokemon/1). % enemyBattlePokemon(Id)
 :- dynamic(playerBattlePokemon/1). % playerBattlePokemon(Id)
@@ -242,13 +242,13 @@ applySkillEffect(_, Id2, psychicBlast) :- !,
 applySkillEffect(Id1, Id2, mindShock) :- !,
   assertz(skillCooldown(Id1, mindShock, 2)),
   enemyBattlePokemon(EId),
-  (EId == Id1 
+  (EId == Id1, partyDeck(_, OtherPId), OtherPId \= Id2
     -> forall(partyDeck(_, OtherPId), OtherPId \= Id2, 
         calcAppliedDamage(EId, mindShock, OtherPId, DamageToEnemy),
         changeHp(OtherPId, -DamageToEnemy),
         pokemonOfId(OtherPId, Pokemon), pokemonName(Pokemon, Name),
         format('Damage: ~d\n', [DamageToEnemy]),
-        format('~s terkena damage dari skill area!\n', [Name]))
+        format('~s terkena area damage!\n', [Name]))
     ; true
   ).
 
@@ -305,17 +305,19 @@ PlayerDecision and EnemyDecision each correlates to:
 processBattle(PlayerDecision, EnemyDecision) :-
   isEnemyFirst(PlayerDecision, EnemyDecision),
   processEnemy(EnemyDecision),
+  battleWin, battleLost,
   processPlayer(PlayerDecision),
   battleTick.
 
 processBattle(PlayerDecision, EnemyDecision) :-
   \+ isEnemyFirst(PlayerDecision, EnemyDecision),
   processPlayer(PlayerDecision),
+  battleWin, battleLost,
   processEnemy(EnemyDecision),
   battleTick.
 
 processPlayer(PlayerDecision) :-
-  PlayerDecision == 1,
+  PlayerDecision == 1, isInBattle(1), !,
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonOfId(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
@@ -328,7 +330,7 @@ processPlayer(PlayerDecision) :-
   ).
 
 processPlayer(PlayerDecision) :-
-  PlayerDecision == 2,
+  PlayerDecision == 2, isInBattle(1), !,
   playerBattlePokemon(PId),
   pokemonOfId(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   format('~s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameP]),
@@ -336,7 +338,7 @@ processPlayer(PlayerDecision) :-
   assertz(defendEffect(PId, 30, 1)).
 
 processPlayer(PlayerDecision) :-
-  PlayerDecision == 3,
+  PlayerDecision == 3, isInBattle(1), !,
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonOfId(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   skill1(PlayerPokemon, Skill1), skillName(Skill1, NameS),
@@ -350,7 +352,7 @@ processPlayer(PlayerDecision) :-
   ).
 
 processPlayer(PlayerDecision) :-
-  PlayerDecision == 4,
+  PlayerDecision == 4, isInBattle(1), !,
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonOfId(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   skill2(PlayerPokemon, Skill2), skillName(Skill2, NameS),
@@ -363,8 +365,10 @@ processPlayer(PlayerDecision) :-
   ;   attackFailReason(PId)
   ).
 
+processPlayer(_) :- !.
+
 processEnemy(EnemyDecision) :-
-  EnemyDecision == 1,
+  EnemyDecision == 1, isInBattle(1), !,
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   pokemonOfId(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
@@ -377,14 +381,14 @@ processEnemy(EnemyDecision) :-
   ).
 
 processEnemy(EnemyDecision) :-
-  EnemyDecision == 2,
+  EnemyDecision == 2, isInBattle(1), !,
   enemyBattlePokemon(EId),
   pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   format('~s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameE]),
   retractall(defendEffect(EId, _, _)), assertz(defendEffect(EId, 30, 1)).
 
 processEnemy(EnemyDecision) :-
-  EnemyDecision == 3,
+  EnemyDecision == 3, isInBattle(1), !,
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   skill1(EnemyPokemon, Skill1), skillName(Skill1, NameS),
@@ -398,7 +402,7 @@ processEnemy(EnemyDecision) :-
   ).
 
 processEnemy(EnemyDecision) :-
-  EnemyDecision == 4,
+  EnemyDecision == 4, isInBattle(1), !,
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   skill2(EnemyPokemon, Skill2), skillName(Skill2, NameS),
@@ -411,8 +415,32 @@ processEnemy(EnemyDecision) :-
   ;   attackFailReason(EId)
   ).
 
+processEnemy(_) :- !.
+
+battleExit :-
+  (retract(isInBattle(1)) -> assertz(isInBattle(0)) ; true),
+  retractall(hpLossEffect(_, _, _)),  
+  retractall(failAttackEffect(_, _, _)),
+  retractall(defendEffect(_, _, _)),
+  retractall(bubbleEffect(_)).
+
+battleWin :-
+  enemyBattlePokemon(EId),
+  currHp(EId, HP), HP =< 0, !,
+  pokemonOfId(EId, Pokemon), pokemonName(Pokemon, Name),
+  format('~s kalah!\n', [Name]),
+  battleExit.
+battleWin :- !.
+
+battleLost :-
+  forall(partyDeck(_, PId), (currHp(PId, HP), HP =< 0)), !,
+  write('Semua Pokemon sudah tidak bisa bertarung!\n'),
+  battleExit.
+battleLost :- !.
+
 battleTick :-
-  isInBattle(1),
+  battleWin, battleLost,
+  isInBattle(1), !,
   % apply effects  
   forall(hpLossEffect(Id, Amount, _), changeHp(Id, -Amount)),
   % decrement each effect
@@ -445,41 +473,39 @@ battleTick :-
   forall(skillCooldown(Id, Skill, TurnsLeft),
     (retract(skillCooldown(Id, Skill, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(skillCooldown(Id, Skill, TurnsLeft - 1)) ; true))).
+battleTick :- isInBattle(0), !.
 
-pickPokemon :-
-  isInBattle(1),
-  write('Pilih Pokemon untuk bertarung (1-4): '),
-  read(DeckIdx),
+pickPokemon :-  
+  write('Pilih Pokemon untuk bertarung (0-3): '),
+  read(DeckIdxRaw),
+  DeckIdx is DeckIdxRaw // 1,
   (partyDeck(DeckIdx, PId) 
     -> 
       (currHp(PId, HP), HP > 0
         ->  retractall(playerBattlePokemon(_)),
             assertz(playerBattlePokemon(PId)),
             pokemonOfId(PId, Pokemon), pokemonName(Pokemon, Name),
-            format('~s dipilih!\n', [Name]),
-            enemyBattlePokemon(EId),
-            pokemonOfId(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
-            format('Bertarung melawan ~s!\n', [NameE]),
-            enterBattle
+            format('~s dipilih!\n', [Name])         
           ; pokemonOfId(PId, Pokemon), pokemonName(Pokemon, Name),
             format('~s sudah tidak bisa bertarung!\n', [Name]),
-            retractall(playerBattlePokemon(_)))
-    ; write('Pokemon tidak ditemukan di deck!\n')
+            retractall(playerBattlePokemon(_)),
+            pickPokemon)
+    ; write('Pokemon tidak ditemukan di deck!\n'), 
+      pickPokemon
   ).
 
 enterBattle :-
-  retractall(isInBattle(0)),
-  assertz(isInBattle(1)),
   retractall(hpLossEffect(_, _, _)),  
   retractall(failAttackEffect(_, _, _)),
   retractall(defendEffect(_, _, _)),
-  retractall(bubbleEffect(_)),  
-  playerBattlePokemon(PId),
-  enemyBattlePokemon(EId),  
-  forall(member(Id, [PId, EId]),
-    ( currHp(Id, _) -> true ;
-      hp(Id, HP),
-      assertz(currHp(Id, HP))
+  retractall(bubbleEffect(_)),    
+  forall(pokemonOfId(Id, _), 
+    ( currHp(Id, _)
+      ->  true
+      ;   hp(Id, HP),
+          assertz(currHp(Id, HP))
     )
   ),
-  pickPokemon.
+  pickPokemon,
+  retractall(isInBattle(0)),
+  assertz(isInBattle(1)).
