@@ -84,6 +84,7 @@ spawnPokemon(Rarity, Quantity) :-
     randomNumber(Len, Idx),
     nth0(Idx, ListSpecies, Species),
     repeat,
+<<<<<<< Updated upstream:map.pl
     randomPosition(X, Y),
     \+isOccupied(X, Y),
     nextID(ID),
