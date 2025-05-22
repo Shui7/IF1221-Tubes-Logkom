@@ -1,11 +1,5 @@
 :- include('fact.pl').
 
-<<<<<<< Updated upstream:map.pl
-:- dynamic(playerPosition/2).
-:- dynamic(grassPosition/2).
-:- dynamic(idCounter/1).
-:- dynamic(pokemonOnMap/4).
-=======
 :- dynamic(playerPosition/2). % playerPosition(X, Y)
 :- dynamic(grassPosition/2). % grassPosition(X, Y)
 
@@ -15,7 +9,6 @@
 :- dynamic(pokemonEntity/2). % pokemonEntity(ID, Species)
 
 :- dynamic(moveCount/1). % moveCount(Count)
->>>>>>> Stashed changes:src/map.pl
 
 mapSize(8).
 mapGrassSize(32).
@@ -84,14 +77,6 @@ spawnPokemon(Rarity, Quantity) :-
     randomNumber(Len, Idx),
     nth0(Idx, ListSpecies, Species),
     repeat,
-<<<<<<< Updated upstream:map.pl
-    randomPosition(X, Y),
-    \+isOccupied(X, Y),
-    nextID(ID),
-    assertz(pokemonOnMap(ID, X, Y, Species)),
-    RemainingPokemon is N - 1,
-    spawnPokemon(Rarity, RemainingPokemon).
-=======
         (
             ( Rarity = common,
               randomPosition(X,Y),   
@@ -153,7 +138,6 @@ showMap :-
         )
     ),
     forall(between(1,Size, _), write('+---')), write('+'), nl.
->>>>>>> Stashed changes:src/map.pl
 
 moveUp :- 
     moveCount(Count), Count > 0,
