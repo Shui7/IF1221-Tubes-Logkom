@@ -39,6 +39,13 @@ calcId(ID) :-
     retractall(idCounter(_)),
     assertz(idCounter(ID)).
 
+emptyTile(X,Y) :-
+    mapSize(Size),
+    between(1,Size,X), between(1,Size,Y),
+    \+ grassPosition(X,Y),
+    \+ playerPosition(X,Y),
+    \+ pokemonOnMap(_,X,Y,_).
+
 emptyGrass(X, Y) :-
     grassPosition(X, Y),
     \+ playerPosition(X, Y),
@@ -72,7 +79,8 @@ spawnPokemon(Rarity, Quantity) :-
     repeat,
         (
             ( Rarity = common,
-              randomPosition(X,Y)
+              randomPosition(X,Y),   
+              emptyTile(X,Y)
             );
             ( (Rarity = rare ; Rarity = epic ; Rarity = legendary),
               emptyGrass(X,Y)
@@ -85,7 +93,7 @@ spawnPokemon(Rarity, Quantity) :-
     Remaining is Quantity - 1,
     spawnPokemon(Rarity, Remaining).
 
-isPokemonEncountered :- % Bertemu dengan pokemon yang berada di tile kosong
+isPokemonEncountered :-
     playerPosition(X, Y), \+ grassPosition(X, Y),      
     pokemonOnMap(_, X, Y, Species), rarity(Species, Rarity),
     format('Kamu menemukan pokemon dengan rarity ~w! Pilih opsi:', [Rarity]), nl,
@@ -93,7 +101,7 @@ isPokemonEncountered :- % Bertemu dengan pokemon yang berada di tile kosong
     write('    2. Tangkap'), nl,
     write('    3. Kabur (noob)'), nl, !.
 
-isPokemonEncountered :- % Bertemu dengan pokemon yang berada di semak-semak
+isPokemonEncountered :-
     playerPosition(X, Y), grassPosition(X, Y),      
     write('Kamu memasuki semak-semak!'), nl,        
     pokemonOnMap(_, X, Y, Species), rarity(Species, Rarity),
@@ -102,12 +110,12 @@ isPokemonEncountered :- % Bertemu dengan pokemon yang berada di semak-semak
     write('    2. Tangkap'), nl,
     write('    3. Kabur (noob)'), nl, !.
 
-isPokemonEncountered :- % Tidak bertemu dengan pokemon saat memasuki semak-semak
+isPokemonEncountered :-
     playerPosition(X, Y), grassPosition(X, Y),
     \+ pokemonOnMap(_, X, Y, _),
     write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl.
 
-isPokemonEncountered :- !. % Tidak bertemu dengan pokemon di tile kosong
+isPokemonEncountered :- !.
 
 showMap :-
     mapSize(Size),
@@ -119,8 +127,8 @@ showMap :-
                     write('| '),
                     (
                         playerPosition(X, Y) -> write('P');
-                        (pokemonOnMap(_,X,Y,Species), rarity(Species,common), \+ grassPosition(X,Y)) -> write('C');
-                        grassPosition(X,Y) -> write('#');
+                        (pokemonOnMap(_,X,Y,Species), rarity(Species,common)) -> write('C');
+                        grassPosition(X, Y) -> write('#');
                         write(' ')
                     ),
                     write(' ')
@@ -141,7 +149,6 @@ moveUp :-
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke atas'), nl,
     format('Move left: ~w', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     isPokemonEncountered,
     showMap, !.
 
@@ -159,7 +166,6 @@ moveRight :-
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke kanan'), nl,
     format('Move left: ~w', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     isPokemonEncountered,
     showMap, !.
 
@@ -177,7 +183,6 @@ moveLeft :-
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke kiri'), nl,
     format('Move left: ~w', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     isPokemonEncountered,
     showMap, !.
 
@@ -195,10 +200,24 @@ moveDown :-
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke bawah'), nl,
     format('Move left: ~w', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     isPokemonEncountered,
     showMap, !.
 
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+initializeMap :-
+    retractall(playerPosition(_, _)),
+    retractall(grassPosition(_, _)),
+    retractall(pokemonEntity(_, _)),
+    retractall(pokemonOnMap(_, _, _, _)),
+    retractall(idCounter(_)),
+    retractall(moveCount(_)),
+    assertz(idCounter(0)),
+    assertz(moveCount(20)),
+    spawnGrass(32),
+    spawnPlayer,
+    spawnPokemon(common, 10),
+    spawnPokemon(rare, 5),
+    spawnPokemon(epic, 3),
+    spawnPokemon(legendary, 1).
