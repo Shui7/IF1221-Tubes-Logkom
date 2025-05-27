@@ -8,4 +8,6 @@
 /* RULES */
 
 start_game :-
+    initializeMap,
+    makeBag,
     !.

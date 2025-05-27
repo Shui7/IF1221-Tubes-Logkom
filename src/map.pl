@@ -206,3 +206,18 @@ moveDown :-
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+initializeMap :-
+    retractall(playerPosition(_, _)),
+    retractall(grassPosition(_, _)),
+    retractall(pokemonEntity(_, _)),
+    retractall(pokemonOnMap(_, _, _, _)),
+    retractall(idCounter(_)),
+    retractall(moveCount(_)),
+    assertz(idCounter(0)),
+    assertz(moveCount(20)),
+    spawnGrass(32),
+    spawnPlayer,
+    spawnPokemon(common, 10),
+    spawnPokemon(rare, 5),
+    spawnPokemon(epic, 3),
+    spawnPokemon(legendary, 1).
