@@ -12,40 +12,44 @@ catchRateValue(legendary, 280).
 
 interact :-
     playerPosition(X, Y),
-    ( pokemonOnMap(PkmId, X, Y, Species) ->
-        rarity(Species, Rarity),
-        write('Kamu menemukan pokemon dengan rarity '), write(Rarity), write('! Pilih opsi: '), nl,
+    (   pokemonOnMap(PkmId, X, Y, Species)
+    ->  rarity(Species, Rarity),
+        write('Kamu menemukan pokemon dengan rarity '), write(Rarity), write('! Pilih opsi:'), nl,
         write('1. Bertarung'), nl,
         write('2. Tangkap'), nl,
         write('3. Kabur (noob)'), nl,
         read(Choice),
-        interact_choice(Choice, PkmId, Species)
-    ; write('Tidak ada pokemon di sini.'), nl ).
+        interactChoice(Choice, PkmId, Species)
+    ;   write('Tidak ada pokemon di sini.'), nl
+    ).
 
+/* Battle */
 interactChoice(1, PkmId, Species) :-
+    write('Persiapkan dirimu!'), nl,
     write('Pertarungan yang epik baru saja dimulai!'), nl,
     enterBattle.
 
-
-
-
+/* Catch */
 interactChoice(2, PkmId, Species) :-
-    ( hasFreePokeball ->
-        usePokeball,
+    (   hasFreePokeball
+    ->  usePokeball,
         rarity(Species, Rarity),
         catchRateValue(Rarity, Base),
         randomNumber(36, Bonus),
         Rate is Base + Bonus,
         write('Hasil catch rate: '), write(Rate), nl,
-        ( Rate > 50 ->
-            write('Kamu berhasil menangkap pokemon!'), nl,
-            capture_pokemon(PkmId, Species)
-        ; write('Kamu gagal menangkap pokemon!'), nl,
-          write('Pertarungan yang epik baru saja dimulai!'), nl,
-          enterBattle
+        (   Rate > 50
+        ->  write('Kamu berhasil menangkap pokemon!'), nl,
+            capturePokemon(PkmId, Species)
+        ;   write('Kamu gagal menangkap pokemon!'), nl,
+            write('Persiapkan dirimu!'), nl,
+            write('Pertarungan yang epik baru saja dimulai!'), nl,
+            enterBattle
         )
-    ; write('Tidak ada pokeball!'), nl ).
+    ;   write('Tidak ada pokeball!'), nl
+    ).
 
+/* Run */
 interactChoice(3, _, _) :-
     write('Kamu memilih kabur!'), nl,
     write('Skill issue.'), nl.
@@ -71,8 +75,3 @@ capturePokemon(PkmId, Species) :-
     retract(pokemonOnMap(PkmId, _, _, Species)),
     addPokemontoBag(PkmId),
     write('Pokemon '), write(Species), write(' berhasil ditangkap!'), nl.
-
-catchRate(Rarity, Rate) :-
-    catch_rate_value(Rarity, Base),
-    randomNumber(36, Bonus),
-    Rate is Base + Bonus.
