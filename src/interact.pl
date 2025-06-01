@@ -27,7 +27,20 @@ interact :-
 interactChoice(1, PkmId, Species) :-
     write('Persiapkan dirimu!'), nl,
     write('Pertarungan yang epik baru saja dimulai!'), nl,
-    enterBattle.
+
+    retractall(playerBattlePokemon(_)),
+    assertz(playerBattlePokemon(IdPlayer)),   % IdPlayer diasumsikan sudah ada
+    retractall(enemyBattlePokemon(_)),
+    assertz(enemyBattlePokemon(PkmId)),
+    enterBattle,
+
+    (   currHp(PkmId, 0) 
+    ->  write('Kamu memenangkan pertarungan! Pokémon '), write(Species), write(' sekarang ditangkap.'), nl,
+        capturePokemon(PkmId, Species)
+    ;   currHp(IdPlayer, 0)
+    ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl
+        true
+    ).
 
 /* Catch */
 interactChoice(2, PkmId, Species) :-
@@ -44,7 +57,20 @@ interactChoice(2, PkmId, Species) :-
         ;   write('Kamu gagal menangkap pokemon!'), nl,
             write('Persiapkan dirimu!'), nl,
             write('Pertarungan yang epik baru saja dimulai!'), nl,
-            enterBattle
+
+            retractall(playerBattlePokemon(_)),
+            assertz(playerBattlePokemon(IdPlayer)),
+            retractall(enemyBattlePokemon(_)),
+            assertz(enemyBattlePokemon(PkmId)),
+            enterBattle,
+
+            (   currHp(PkmId, 0)
+            ->  write('Kamu memenangkan pertarungan! Pokémon '), write(Species), write(' sekarang ditangkap.'), nl,
+                capturePokemon(PkmId, Species)
+            ;   currHp(IdPlayer, 0)
+            ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl
+            ;   true
+            ).
         )
     ;   write('Tidak ada pokeball!'), nl
     ).
@@ -71,7 +97,16 @@ addPokemontoBag(PkmId) :-
     retract(itemsInBag(Bag)),
     assertz(itemsInBag(NewBag)).
 
+hasEmptySlot :-
+    itemsInBag(Bag),
+    member(0, Bag).
+
 capturePokemon(PkmId, Species) :-
+    \+ hasEmptySlot,
+    write('Tas penuh! Tidak dapat menangkap '), write(Species), nl.
+
+capturePokemon(PkmId, Species) :-
+    hasEmptySlot,
     retract(pokemonOnMap(PkmId, _, _, Species)),
     addPokemontoBag(PkmId),
     write('Pokemon '), write(Species), write(' berhasil ditangkap!'), nl.

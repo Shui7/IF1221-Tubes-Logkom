@@ -4,10 +4,10 @@
 :- include('battle.pl').
 :- include('inventory.pl').
 :- include('util.pl').
-
+:- include('interact.pl').
 /* RULES */
 
-start_game :-
+startGame :-
     initializeMap,
     makeBag,
     !.
