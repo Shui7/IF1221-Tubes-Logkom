@@ -7,6 +7,10 @@
 :- include('interact.pl').
 /* RULES */
 
+:- dynamic(playerActivePokemon/1).
+
+% Id player : 101
+playerActivePokemon(101).
 startGame :-
     initializeMap,
     makeBag,

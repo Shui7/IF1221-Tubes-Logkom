@@ -4,13 +4,12 @@
 :- include('battle.pl').
 :- include('util.pl').
 :- include('skills.pl').
-:- include('start.pl').
 
 /* Deklarasi Fakta */
-catchRateValue(common, 40).
-catchRateValue(rare, 30).
-catchRateValue(epic, 25).
-catchRateValue(legendary, 280).
+catchRateValue(common,   40).
+catchRateValue(rare,     30).
+catchRateValue(epic,     25).
+catchRateValue(legendary,280).
 
 interact :-
     playerPosition(X, Y),
@@ -29,19 +28,21 @@ interact :-
 interactChoice(1, PkmId, Species) :-
     write('Persiapkan dirimu!'), nl,
     write('Pertarungan yang epik baru saja dimulai!'), nl,
-
+    playerActivePokemon(IdPlayer),
     retractall(playerBattlePokemon(_)),
-    assertz(playerBattlePokemon(IdPlayer)),   % IdPlayer diasumsikan sudah ada
+    assertz(playerBattlePokemon(IdPlayer)),
     retractall(enemyBattlePokemon(_)),
     assertz(enemyBattlePokemon(PkmId)),
     enterBattle,
-
-    (   currHp(PkmId, 0) 
-    ->  write('Kamu memenangkan pertarungan! Pokémon '), write(Species), write(' sekarang ditangkap.'), nl,
-        capturePokemon(PkmId, Species)
-    ;   currHp(IdPlayer, 0)
-    ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
-        true
+    (
+        currHp(PkmId, 0) ->
+            write('Kamu memenangkan pertarungan! Pokémon '), write(Species),
+            write(' sekarang ditangkap.'), nl,
+            capturePokemon(PkmId, Species)
+    ;   currHp(IdPlayer, 0) ->
+            write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
+            true
+    ;   true
     ).
 
 /* Catch */
@@ -59,20 +60,22 @@ interactChoice(2, PkmId, Species) :-
         ;   write('Kamu gagal menangkap pokemon!'), nl,
             write('Persiapkan dirimu!'), nl,
             write('Pertarungan yang epik baru saja dimulai!'), nl,
-
+            playerActivePokemon(IdPlayer),
             retractall(playerBattlePokemon(_)),
             assertz(playerBattlePokemon(IdPlayer)),
             retractall(enemyBattlePokemon(_)),
             assertz(enemyBattlePokemon(PkmId)),
             enterBattle,
-
-            (   currHp(PkmId, 0)
-            ->  write('Kamu memenangkan pertarungan! Pokémon '), write(Species), write(' sekarang ditangkap.'), nl,
-                capturePokemon(PkmId, Species)
-            ;   currHp(IdPlayer, 0)
-            ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl
+            (
+                currHp(PkmId, 0) ->
+                    write('Kamu memenangkan pertarungan! Pokémon '), write(Species),
+                    write(' sekarang ditangkap.'), nl,
+                    capturePokemon(PkmId, Species)
+            ;   currHp(IdPlayer, 0) ->
+                    write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
+                    true
             ;   true
-            ).
+            )
         )
     ;   write('Tidak ada pokeball!'), nl
     ).
@@ -104,11 +107,9 @@ hasEmptySlot :-
     member(0, Bag).
 
 capturePokemon(PkmId, Species) :-
-    \+ hasEmptySlot,
-    write('Tas penuh! Tidak dapat menangkap '), write(Species), nl.
-
-capturePokemon(PkmId, Species) :-
-    hasEmptySlot,
-    retract(pokemonOnMap(PkmId, _, _, Species)),
-    addPokemontoBag(PkmId),
-    write('Pokemon '), write(Species), write(' berhasil ditangkap!'), nl.
+    (   \+ hasEmptySlot
+    ->  write('Tas penuh! Tidak dapat menangkap '), write(Species), nl
+    ;   retract(pokemonOnMap(PkmId, _, _, Species)),
+        addPokemontoBag(PkmId),
+        write('Pokemon '), write(Species), write(' berhasil ditangkap!'), nl
+    ).
