@@ -2,7 +2,8 @@
 :- include('skills.pl').
 :- include('util.pl').
 
-:- dynamic(itemsInBag/1). % itemsInBag(List)
+:- dynamic(itemsInBag/2). % itemsInBag(List, Count)
+:- dynamic(itemCount/1). % itemCount(N)
 
 /* Deklarasi Fakta */
 pokeballId(-1).
@@ -13,7 +14,7 @@ idToString(-1, 'Pokeball').
 idToString(ID, String):-
     pokemonOnMap(ID, _, _, Species),
     pokemon(Species, String).
-boxLength(15).
+boxLength(20).
 
 % makeListEmpty(List, Size) :-
 %     bagSize(Size),
@@ -38,6 +39,7 @@ makeListPokeball(ID, N, [ID|Tail]) :-
     makeListPokeball(ID, N1, Tail).
 
 makeBag :-
+    retractall(itemsInBag(_,_)),
     pokeballId(ID),
     pokeballQuantity(N),
     bagSize(Size),
@@ -46,41 +48,46 @@ makeBag :-
 
     makeListPokeball(ID, N, Pokeball),
 
-    length(Empty, Remainder), maplist(=(0), Empty),
+    % length(Empty, Remainder), maplist(=(0), Empty),
 
-    append(Pokeball, Empty, Bag),
-    assertz(itemsInBag(Bag)).
+    % append(Pokeball, Empty, Bag),
+    assertz(itemsInBag(Pokeball, N)).
 
 showBag :-
     bagSize(Size),
     boxLength(BoxLength),
     itemsPerRow(Col),
     Row is Size // Col,
+    itemsInBag(ListItems, ItemCount),
     forall(between(1, Row, RowAt), (
         % Print top border
-        forall(between(1, Col, _), write('+---------------')),
+        forall(between(1, Col, _), (write('+'), forall(between(1, BoxLength, _), write('-')))),
         write('+'), nl,
         write('|'),
         % Print box with item
         forall(between(1, Col, ColAt), (
             write(' '),
             (
-                IndeksAt is (RowAt - 1) * Col + ColAt,
-                itemsInBag(ListItems),
-                nth(IndeksAt, ListItems, ItemId),
+                IndexAt is (RowAt - 1) * Col + ColAt,
+                number_atom(IndexAt, IndexString),
+                atom_length(IndexString, NumberLength),
+                IndexLength is NumberLength + 3, % '(', ')', and ' '
                 (
-                    ItemId == 0 ->
+                    (RowAt-1)*Col + ColAt > ItemCount ->
                         (
-                            Padding is BoxLength - 1,
-                            forall(between(1, Padding, _), write(' '))
+                            Padding is BoxLength - IndexLength - 1,
+                            forall(between(1, Padding, _), write(' ')),
+                            format('(~w) ', [IndexString])
                         )
                     ;
                         (
+                            nth(IndexAt, ListItems, ItemId),
                             idToString(ItemId, String),
                             write(String),
                             atom_length(String, StringLength),
-                            Padding is BoxLength - 1 - StringLength,
-                            forall(between(1, Padding, _), write(' '))
+                            Padding is BoxLength - 1 - StringLength - IndexLength,
+                            forall(between(1, Padding, _), write(' ')),
+                            format('(~w) ', [IndexString])
                         )
                 )
             ),
@@ -89,5 +96,30 @@ showBag :-
         nl
     )),
     % Print bottom border
-    forall(between(1, Col, _), write('+---------------')),
-    write('+'), nl.
+    forall(between(1, Col, _), (write('+'), forall(between(1, BoxLength, _), write('-')))),
+    write('+'), nl, !.
+
+insertItem(ItemId) :-
+    itemsInBag(Bag, ItemCount),
+    bagSize(BagSize),
+    ItemCount < BagSize,
+    NewItemCount is ItemCount + 1,
+    NewBag = [ItemId|Bag],
+    retractall(itemsInBag(_,_)),
+    assertz(itemsInBag(NewBag, NewItemCount)).
+
+deleteItemAt(Indeks):-
+    itemsInBag(Bag, ItemCount),
+    Indeks =< ItemCount,
+    deleteListAt(Indeks, Bag, NewBag),
+    NewItemCount is ItemCount - 1,
+    retractall(itemsInBag(_,_)),
+    assertz(itemsInBag(NewBag, NewItemCount)).
+
+deleteListAt(0, [H|T], Result):-
+    Result = T, !.
+deleteListAt(Indeks, [H|T], Result):-
+    Indeks > 0,
+    Indeks1 is Indeks-1,
+    deleteListAt(Indeks1, T, Result1),
+    Result = [H|Result1].
