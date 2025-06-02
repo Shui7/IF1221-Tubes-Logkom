@@ -5,6 +5,7 @@
 :- include('inventory.pl').
 :- include('util.pl').
 :- include('interact.pl').
+:- include('movement.pl').
 /* RULES */
 
 :- dynamic(playerActivePokemon/1).
