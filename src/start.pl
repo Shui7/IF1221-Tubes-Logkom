@@ -14,5 +14,5 @@ playerActivePokemon(101).
 startGame :-
     initializeMap,
     makeBag,
-    write('debug: game started ! '), nl.
+    write('debug: game started ! '), nl,
     !.
