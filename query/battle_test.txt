@@ -1,7 +1,45 @@
-assertz(pokemonOfId(0, pikachu)).
-assertz(pokemonOfId(1, squirtle)).
-assertz(levelOfId(0, 5)).
-assertz(levelOfId(1, 5)).
-assertz(playerBattlePokemon(0)).
-assertz(enemyBattlePokemon(1)).
-enterBattle.
+ember and bubble effect:
+  assertz(pokemonOfId(0, charmander)).
+  assertz(pokemonOfId(1, wartortle)).
+  assertz(expOfId(0, 200)).
+  assertz(expOfId(1, 200)).
+  assertz(partyDeck(0, 0)).
+  assertz(enemyBattlePokemon(1)).
+  enterBattle.
+  0.
+  processBattle(4,1).
+  processBattle(3,1).
+  processBattle(3,2).
+  processBattle(3,4).
+  processBattle(3,1).
+
+thunder shock and rest effect:
+  assertz(pokemonOfId(0, pikachu)).
+  assertz(pokemonOfId(1, snorlax)).
+  assertz(expOfId(0, 200)).
+  assertz(expOfId(1, 200)).
+  assertz(partyDeck(0, 0)).
+  assertz(enemyBattlePokemon(1)).
+  enterBattle.
+  0.
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(3, 3).
+  processBattle(1, 4).  
+
+mewtwo vs snorlax:
+  assertz(pokemonOfId(0, snorlax)).
+  assertz(pokemonOfId(1, mewtwo)).
+  assertz(expOfId(0, 1000)).
+  assertz(expOfId(1, 200)).
+  assertz(partyDeck(0, 0)).
+  assertz(enemyBattlePokemon(1)).
+  enterBattle.
+  0.
+  processBattle(3,4).
+  processBattle(3,3).
+  processBattle(3,4).
+  processBattle(3,3).
+  processBattle(3,4).
