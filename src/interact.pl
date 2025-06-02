@@ -3,6 +3,8 @@
 :- include('map.pl').
 :- include('battle.pl').
 :- include('util.pl').
+:- include('skills.pl').
+:- include('start.pl').
 
 /* Deklarasi Fakta */
 catchRateValue(common, 40).
@@ -38,7 +40,7 @@ interactChoice(1, PkmId, Species) :-
     ->  write('Kamu memenangkan pertarungan! Pokémon '), write(Species), write(' sekarang ditangkap.'), nl,
         capturePokemon(PkmId, Species)
     ;   currHp(IdPlayer, 0)
-    ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl
+    ->  write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
         true
     ).
 
