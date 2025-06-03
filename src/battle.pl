@@ -533,9 +533,13 @@ setParty(IdxParty, IdxBag) :-
     ; ( partyDeck(IdxParty, PokemonIdOld) -> 
         (
           retract(partyDeck(IdxParty, PokemonIdOld)),
-          assertz(partyDeck(IdxParty, PokemonIdNew))
+          assertz(partyDeck(IdxParty, PokemonIdNew)),
+          idToString(PokemonIdOld, StringOld), idToString(PokemonIdNew, StringNew),
+          format('Pemain menukar ~w di party dengan ~w di bag.~nl', [StringOld, StringNew])
         )
-      ; assertz(partyDeck(IdxParty, PokemonIdNew))
+      ; assertz(partyDeck(IdxParty, PokemonIdNew)),
+        idToString(PokemonIdNew, StringNew),
+        format('Pemain memasukkan ~w ke dalam party.~nl', [StringNew])
       )
     )
   ).
