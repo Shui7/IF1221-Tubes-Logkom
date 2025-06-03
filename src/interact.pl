@@ -19,6 +19,7 @@ interact :-
         write('1. Bertarung'), nl,
         write('2. Tangkap'), nl,
         write('3. Kabur (noob)'), nl,
+        showMap,
         read(Choice),
         interactChoice(Choice, PkmId, Species)
     ;   write('Tidak ada pokemon di sini.'), nl

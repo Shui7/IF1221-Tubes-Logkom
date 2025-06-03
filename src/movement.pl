@@ -13,7 +13,7 @@ moveUp :-
     format('Move left: ~w', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     interact,
-    showMap, !.
+    !.
 
 moveUp :-
     write('Gagal bergerak ke atas!'), nl,
@@ -31,7 +31,7 @@ moveRight :-
     format('Move left: ~w', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     interact,
-    showMap, !.
+    !.
 
 moveRight :-
     write('Gagal bergerak ke kanan!'), nl,
@@ -49,7 +49,7 @@ moveLeft :-
     format('Move left: ~w', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     interact,
-    showMap, !.
+    !.
 
 moveLeft :-
     write('Gagal bergerak ke kiri!'), nl,
@@ -67,7 +67,7 @@ moveDown :-
     format('Move left: ~w', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
     interact,
-    showMap, !.
+    !.
 
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
