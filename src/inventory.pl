@@ -13,7 +13,7 @@ bagSize(40).
 itemsPerRow(5).
 idToString(-1, 'Pokeball').
 idToString(ID, String):-
-    pokemonOnMap(ID, _, _, Species),
+    pokemonEntity(ID, Species),
     pokemon(Species, String).
 boxLength(20).
 

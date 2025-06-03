@@ -6,14 +6,47 @@
 :- include('util.pl').
 :- include('interact.pl').
 :- include('movement.pl').
+:- include('io.pl').
+/* FACTS */
+
+starterPokemonCount(2).
+
 /* RULES */
 
 :- dynamic(playerActivePokemon/1).
 
 % Id player : 101
 playerActivePokemon(101).
-startGame :-
+start_game :-
     initializeMap,
     makeBag,
     write('debug: game started ! '), nl,
+    write('pokemon, wow!'), nl,
+    starterPokemonCount(StarterCount),
+    forall(between(1,StarterCount, Counter), selectStarterPokemon(Counter)),
     !.
+
+selectStarterPokemon(Urutan) :-
+    format('Pilih pokemon awal (~d):',[Urutan]), nl,
+    write('1. Charmander'), nl,
+    write('2. Squirtle'), nl,
+    write('3. Pidgey'), nl,
+    write('4. Charmeleon'), nl,
+    write('5. Wartortle'), nl,
+    write('>>> '), readIntValidation(1, 5, Input),
+    ( Input =:= 1 -> NewSpecies = charmander, write('Assigned species: '), write(NewSpecies), nl, flush_output
+    ; Input =:= 2 -> NewSpecies = squirtle
+    ; Input =:= 3 -> NewSpecies = pidgey
+    ; Input =:= 4 -> NewSpecies = charmeleon
+    ; Input =:= 5 -> NewSpecies = wartortle
+    ),
+    idCounter(ID),
+    NextID is ID + 1,
+    assertz(pokemonEntity(NextID, NewSpecies)),
+    retract(idCounter(ID)),
+    assertz(idCounter(NextID)),
+    pokemon(NewSpecies, NewString),
+    IdxParty is Urutan - 1,
+    assertz(partyDeck(IdxParty, NextID)),
+    format('~w berhasil dimasukan ke party Anda!~n', [NewString]).
+    

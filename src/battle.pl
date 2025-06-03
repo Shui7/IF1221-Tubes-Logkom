@@ -523,3 +523,20 @@ enterBattle :-
   pickPokemon,
   retractall(isInBattle(0)),
   assertz(isInBattle(1)).
+
+setParty(IdxParty, IdxBag) :-
+  itemsInBag(Bag, ItemCount),
+  ( (IdxParty < 0; IdxParty > 3) -> write('IdxParty harus bernilai 0--4'), nl
+  ; (IdxBag < 0; IdxBag > ItemCount) -> write('IdxBag tidak sesuai, gunakan showBag. untuk memastikan'), nl
+  ; nth(IdxBag, Bag, PokemonIdNew),
+    ( (PokemonIdNew < 1) -> write('Item yang dipilih bukan pokemon, gunakan showBag. untuk memastikan'), nl
+    ; ( partyDeck(IdxParty, PokemonIdOld) -> 
+        (
+          retract(partyDeck(IdxParty, PokemonIdOld)),
+          assertz(partyDeck(IdxParty, PokemonIdNew))
+        )
+      ; assertz(partyDeck(IdxParty, PokemonIdNew))
+      )
+    )
+  ).
+  

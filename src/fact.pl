@@ -13,7 +13,7 @@ pokemon(snorlax).
 pokemon(articuno).
 pokemon(mewtwo).
 
-pokemon(charmender, 'Charmender').
+pokemon(charmander, 'Charmander').
 pokemon(squirtle, 'Squirtle').
 pokemon(pidgey, 'Pidgey').
 pokemon(charmeleon, 'Charmeleon').
