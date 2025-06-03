@@ -117,10 +117,10 @@ deleteItemAt(Indeks):-
     retractall(itemsInBag(_,_)),
     assertz(itemsInBag(NewBag, NewItemCount)).
 
-deleteListAt(0, [H|T], Result):-
+deleteListAt(1, [H|T], Result):-
     Result = T, !.
 deleteListAt(Indeks, [H|T], Result):-
-    Indeks > 0,
+    Indeks > 1,
     Indeks1 is Indeks-1,
     deleteListAt(Indeks1, T, Result1),
     Result = [H|Result1].

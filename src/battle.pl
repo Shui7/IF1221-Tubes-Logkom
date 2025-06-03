@@ -535,12 +535,21 @@ setParty(IdxParty, IdxBag) :-
           retract(partyDeck(IdxParty, PokemonIdOld)),
           assertz(partyDeck(IdxParty, PokemonIdNew)),
           idToString(PokemonIdOld, StringOld), idToString(PokemonIdNew, StringNew),
-          format('Pemain menukar ~w di party dengan ~w di bag.~nl', [StringOld, StringNew])
+          format('Pemain menukar ~w di party dengan ~w di bag.~n', [StringOld, StringNew])
         )
       ; assertz(partyDeck(IdxParty, PokemonIdNew)),
         idToString(PokemonIdNew, StringNew),
-        format('Pemain memasukkan ~w ke dalam party.~nl', [StringNew])
-      )
+        format('Pemain memasukkan ~w ke dalam party.~n', [StringNew])
+      ),
+      deleteItemAt(IdxBag),
+      showParty
     )
   ).
-  
+
+showParty :-
+  write('Pokemon yang ada di party saat ini:'), nl,
+  forall(between(0, 3, IdxParty), (
+      partyDeck(IdxParty, PokemonId) -> (idToString(PokemonId, String), Number is IdxParty+1, format('~d. ~w~n', [Number, String]));
+      (Number is IdxParty+1, format('~d.~n', [Number]))
+    )
+  ).
