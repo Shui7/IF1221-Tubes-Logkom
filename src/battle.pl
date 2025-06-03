@@ -1,6 +1,6 @@
-:- include('fact.pl').
-:- include('skills.pl').
-:- include('util.pl').
+% :- include('fact.pl').
+% :- include('skills.pl').
+% :- include('util.pl').
 
 :- dynamic(partyDeck/2). % partyDeck(deckIdx, pokemonId), deckIdx = 0..3
 

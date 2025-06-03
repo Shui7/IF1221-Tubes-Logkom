@@ -1,14 +1,14 @@
-:- include('fact.pl').
-:- include('inventory.pl').
-:- include('map.pl').
-:- include('battle.pl').
-:- include('util.pl').
-:- include('skills.pl').
+% :- include('fact.pl').
+% :- include('inventory.pl').
+% :- include('map.pl').
+% :- include('battle.pl').
+% :- include('util.pl').
+% :- include('skills.pl').
 
 /* Deklarasi Fakta */
-catchRateValue(common,   40).
-catchRateValue(rare,     30).
-catchRateValue(epic,     25).
+catchRateValue(common,40).
+catchRateValue(rare,30).
+catchRateValue(epic,25).
 catchRateValue(legendary,280).
 
 interact :-
@@ -69,7 +69,7 @@ interactChoice(2, PkmId, Species) :-
             (
                 currHp(PkmId, 0) ->
                     write('Kamu memenangkan pertarungan! Pokémon '), write(Species),
-                    write(' sekarang ditangkap.'), nl,
+                    write('sekarang ditangkap.'), nl,
                     capturePokemon(PkmId, Species)
             ;   currHp(IdPlayer, 0) ->
                     write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,

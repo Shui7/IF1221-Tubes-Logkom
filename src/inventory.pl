@@ -1,7 +1,7 @@
-:- include('fact.pl').
-:- include('skills.pl').
-:- include('util.pl').
-:- include('map.pl').
+% :- include('fact.pl').
+% :- include('skills.pl').
+% :- include('util.pl').
+% :- include('map.pl').
 
 :- dynamic(itemsInBag/2). % itemsInBag(List, Count)
 :- dynamic(itemCount/1). % itemCount(N)

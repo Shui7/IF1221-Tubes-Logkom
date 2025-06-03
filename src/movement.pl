@@ -1,5 +1,5 @@
-:- include('map.pl').
-:- include('interact.pl').
+% :- include('map.pl').
+% :- include('interact.pl').
 
 moveUp :- 
     moveCount(Count), Count > 0,
