@@ -1,4 +1,4 @@
-:- include('fact.pl').
+% :- include('fact.pl').
 
 :- dynamic(playerPosition/2). % playerPosition(X, Y)
 :- dynamic(grassPosition/2). % grassPosition(X, Y)

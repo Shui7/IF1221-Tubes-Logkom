@@ -5,6 +5,7 @@
 :- include('inventory.pl').
 :- include('util.pl').
 :- include('interact.pl').
+:- include('help.pl').
 :- include('movement.pl').
 :- include('io.pl').
 /* FACTS */
