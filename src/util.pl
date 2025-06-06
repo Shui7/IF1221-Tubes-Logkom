@@ -6,6 +6,24 @@ clamp(X, Min, _, Min) :-
 clamp(X, _, Max, Max) :-
   X > Max.
 
+printRepeat(0, _) :- !.
+printRepeat(N, Str) :-
+  N > 0,
+  write(Str),
+  N1 is N - 1,
+  printRepeat(N1, Str).
+
+writeListMember(List, Idx, MinChar) :-
+  length(List, Length),
+  ( (Idx >= Length; Idx < 0) 
+    ->  CharCount is 0
+    ;   nth0(Idx, List, Line), write(Line), atom_length(Line, CharCount)
+  ),
+  ( CharCount < MinChar
+    ->  printRepeat(MinChar - CharCount, ' ')
+    ;   true
+  ).
+
 /* List Utils (counting from head to tail with 0 based counter) */
 % getAt([H|T], 0, Result):-
 %   Result = H,

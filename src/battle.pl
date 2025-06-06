@@ -2,6 +2,7 @@
 :- include('skills.pl').
 :- include('util.pl').
 :- include('map.pl').
+:- include('ascii.pl').
 
 :- dynamic(partyDeck/2). % partyDeck(deckIdx, pokemonId), deckIdx = 0..3
 
@@ -57,6 +58,42 @@ baseExpGivenRarity(common, 10).
 baseExpGivenRarity(rare, 20).
 baseExpGivenRarity(epic, 30).
 baseExpGivenRarity(legendary, 40).
+
+printHealth(Hp, MaxHp, N) :-
+  X is Hp * N // MaxHp,  
+  Y is N - X,
+  printRepeat(X, '#'), printRepeat(Y, ' ').
+
+printBattle :-
+  isInBattle(1),
+  playerBattlePokemon(PId), enemyBattlePokemon(EId),
+  pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
+  pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
+  currHp(PId, HpP), currHp(EId, HpE),
+  hp(PId, MaxHpP), hp(EId, MaxHpE),
+  levelOfId(PId, PLevel), levelOfId(EId, ELevel),
+  ascii(PlayerPokemon, back, PlayerPrint),
+  ascii(EnemyPokemon, front, EnemyPrint),
+  length(PlayerPrint, PlayerLength),
+  format('|============================================================|', []), printRepeat(38, ' '), writeListMember(EnemyPrint, 0, 100), nl,
+  format('|                                                             \\', []),  printRepeat(37, ' '), writeListMember(EnemyPrint, 1, 100), nl,
+  format('|  %-10s Level %-2d                                         \\', [NameE, ELevel]), printRepeat(36, ' '), writeListMember(EnemyPrint, 2, 100), nl,
+  write('|  ['), printHealth(HpE, MaxHpE, 55), write(']    \\'),  printRepeat(35, ' '), writeListMember(EnemyPrint, 3, 100), nl,  
+  format('|                                                  %3d / %-3d     \\', [HpE, MaxHpE]),  printRepeat(34, ' '), writeListMember(EnemyPrint, 4, 100), nl,
+  format('|                                                                 \\', []),  printRepeat(33, ' '), writeListMember(EnemyPrint, 5, 100), nl,
+  format('|==================================================================|', []), printRepeat(32, ' '), writeListMember(EnemyPrint, 6, 100), nl,
+  forall(between(0, 24, I), (
+    I2 is I - (32 - PlayerLength), writeListMember(PlayerPrint, I2, 100),
+    I3 is I + 7, writeListMember(EnemyPrint, I3, 100),
+    nl
+  )),
+  I2 is 25 - (32 - PlayerLength), writeListMember(PlayerPrint, I2, 100), printRepeat(38, ' '), format('|============================================================|', []), nl,
+  I3 is 26 - (32 - PlayerLength), writeListMember(PlayerPrint, I3, 100), printRepeat(37, ' '), format('/                                                             |', []), nl,
+  I4 is 27 - (32 - PlayerLength), writeListMember(PlayerPrint, I4, 100), printRepeat(36, ' '), format('/    %-10s Level %-2d                                       |', [NameP, PLevel]), nl,
+  I5 is 28 - (32 - PlayerLength), writeListMember(PlayerPrint, I5, 100), printRepeat(35, ' '), write('/    ['), printHealth(HpP, MaxHpP, 55), write(']  |'), nl,
+  I6 is 29 - (32 - PlayerLength), writeListMember(PlayerPrint, I6, 100), printRepeat(34, ' '), format('/                                                     %3d / %-3d  |', [HpP, MaxHpP]), nl,
+  I7 is 30 - (32 - PlayerLength), writeListMember(PlayerPrint, I7, 100), printRepeat(33, ' '), format('/                                                                 |', []), nl,
+  I8 is 31 - (32 - PlayerLength), writeListMember(PlayerPrint, I8, 100), printRepeat(32, ' '), format('|==================================================================|', []), nl.
 
 modifierType(S1, P2, OldDamage, NewDamage) :-
   skillType(S1, T1),
@@ -145,7 +182,8 @@ levelOfId(Id, Level) :-
 
 gainExp(Id1, Id2) :-
   expGained(Id2, ExpDiff), expOfId(Id1, OldExp),
-  retract(expOfId(Id1, OldExp)), assertz(Id1, OldExp + ExpDiff),
+  NewExp is OldExp + ExpDiff,
+  retract(expOfId(Id1, OldExp)), assertz(expOfId(Id1, NewExp)),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, Level),
   format('%s (Lv. %d) gained %d experience!', [Name, Level, ExpDiff]).
 
@@ -435,8 +473,7 @@ battleExit :-
 
 battleWin :-
   enemyBattlePokemon(EId),
-  currHp(EId, HP), HP =< 0, !,
-  pokemonEntity(EId, Pokemon), pokemonName(Pokemon, Name),
+  currHp(EId, HP), HP =< 0, !,  
   write('Kamu memenangkan pertarungan!\n'),  
   forall(partyDeck(_, Id), gainExp(Id, EId)),
   battleExit.
@@ -450,6 +487,7 @@ battleLost :- !.
 
 battleTick :-
   (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
+  printBattle,
   battleWin, battleLost,
   isInBattle(1), !,
   % apply effects  
@@ -520,7 +558,8 @@ enterBattle :-
   ),
   pickPokemon,
   retractall(isInBattle(0)),
-  assertz(isInBattle(1)).
+  assertz(isInBattle(1)),
+  printBattle.
 
 setParty(IdxParty, IdxBag) :-
   itemsInBag(Bag, ItemCount),

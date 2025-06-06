@@ -43,9 +43,9 @@ makeBag :-
     retractall(itemsInBag(_,_)),
     pokeballId(ID),
     pokeballQuantity(N),
-    bagSize(Size),
+    % bagSize(Size),
 
-    Remainder is Size - N,
+    % Remainder is Size - N,
 
     makeListPokeball(ID, N, Pokeball),
 
@@ -117,7 +117,7 @@ deleteItemAt(Indeks):-
     retractall(itemsInBag(_,_)),
     assertz(itemsInBag(NewBag, NewItemCount)).
 
-deleteListAt(1, [H|T], Result):-
+deleteListAt(1, [_H|T], Result):-
     Result = T, !.
 deleteListAt(Indeks, [H|T], Result):-
     Indeks > 1,
