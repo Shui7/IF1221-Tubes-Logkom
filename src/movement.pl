@@ -7,13 +7,12 @@ moveUp :-
     NewPos is Y - 1,
     mapSize(_), NewPos > 0,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    NewCount is Count - 1,
+    NewCount is Count - 1, !,
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke atas'), nl,
-    format('Move left: ~w', [NewCount]), nl,
+    format('Move left: %d', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact,
-    !.
+    interact.    
 
 moveUp :-
     write('Gagal bergerak ke atas!'), nl,
@@ -25,13 +24,12 @@ moveRight :-
     NewPos is X + 1,
     mapSize(Size), NewPos =< Size,
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    NewCount is Count - 1,
+    NewCount is Count - 1, !,
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke kanan'), nl,
-    format('Move left: ~w', [NewCount]), nl,
+    format('Move left: %d', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact,
-    !.
+    interact, !.    
 
 moveRight :-
     write('Gagal bergerak ke kanan!'), nl,
@@ -43,13 +41,12 @@ moveLeft :-
     NewPos is X - 1,
     mapSize(_), NewPos > 0,
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    NewCount is Count - 1,
+    NewCount is Count - 1, !,
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke kiri'), nl,
-    format('Move left: ~w', [NewCount]), nl,
+    format('Move left: %d', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact,
-    !.
+    interact.    
 
 moveLeft :-
     write('Gagal bergerak ke kiri!'), nl,
@@ -61,13 +58,12 @@ moveDown :-
     NewPos is Y + 1,
     mapSize(Size), NewPos =< Size,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    NewCount is Count - 1,
+    NewCount is Count - 1, !,
     retractall(moveCount(_)), assertz(moveCount(NewCount)),
     write('Bergerak ke bawah'), nl,
-    format('Move left: ~w', [NewCount]), nl,
+    format('Move left: %d', [NewCount]), nl,
     write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact,
-    !.
+    interact.
 
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,

@@ -36,13 +36,10 @@ interactChoice(1, PkmId, Species) :-
     assertz(enemyBattlePokemon(PkmId)),
     enterBattle,
     (
-        currHp(PkmId, 0) ->
-            write('Kamu memenangkan pertarungan! Pokémon '), write(Species),
-            write(' sekarang ditangkap.'), nl,
+        currHp(PkmId, 0) ->            
+            format('%s sekarang ditangkap.', [Species]), nl,
             capturePokemon(PkmId, Species)
-    ;   currHp(IdPlayer, 0) ->
-            write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
-            true
+    ;   currHp(IdPlayer, 0) -> true
     ;   true
     ).
 

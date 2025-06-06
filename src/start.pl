@@ -28,7 +28,7 @@ start_game :-
     !.
 
 selectStarterPokemon(Urutan) :-
-    format('Pilih pokemon awal (~d):',[Urutan]), nl,
+    format('Pilih pokemon awal (%d):',[Urutan]), nl,
     write('1. Charmander'), nl,
     write('2. Squirtle'), nl,
     write('3. Pidgey'), nl,
@@ -46,8 +46,9 @@ selectStarterPokemon(Urutan) :-
     assertz(pokemonEntity(NextID, NewSpecies)),
     retract(idCounter(ID)),
     assertz(idCounter(NextID)),
-    pokemon(NewSpecies, NewString),
+    pokemonName(NewSpecies, NewString),
+    level(Exp, NewSpecies, 1), assertz(expOfId(NextID, Exp)),
     IdxParty is Urutan - 1,
     assertz(partyDeck(IdxParty, NextID)),
-    format('~w berhasil dimasukan ke party Anda!~n', [NewString]).
+    format('%s berhasil dimasukan ke party Anda!~n', [NewString]).
     

@@ -13,20 +13,20 @@ skillFact(iceShard).
 skillFact(psychicBlast). % 20% menyebabkan musuh skip 1 turn (confused).
 skillFact(mindShock). % Menyerang seluruh tim musuh (area damage).
 
-skillName(tackle, "Tackle").
-skillName(scratch, "Scratch").
-skillName(ember, "Ember").
-skillName(waterGun, "Water Gun").
-skillName(gust, "Gust").
-skillName(fireSpin, "FireSpin").
-skillName(bubble, "Bubble").
-skillName(thunderShock, "Thunder Shock").
-skillName(quickAttack, "Quick Attack").
-skillName(rockThrow, "Rock Throw").
-skillName(rest, "Rest").
-skillName(iceShard, "Ice Shard").
-skillName(psychicBlast, "Psychic Blast").
-skillName(mindShock, "Mind Shock").
+skillName(tackle, 'Tackle').
+skillName(scratch, 'Scratch').
+skillName(ember, 'Ember').
+skillName(waterGun, 'Water Gun').
+skillName(gust, 'Gust').
+skillName(fireSpin, 'FireSpin').
+skillName(bubble, 'Bubble').
+skillName(thunderShock, 'Thunder Shock').
+skillName(quickAttack, 'Quick Attack').
+skillName(rockThrow, 'Rock Throw').
+skillName(rest, 'Rest').
+skillName(iceShard, 'Ice Shard').
+skillName(psychicBlast, 'Psychic Blast').
+skillName(mindShock, 'Mind Shock').
 
 skillType(tackle,normal).
 skillType(scratch,normal).

@@ -1,5 +1,3 @@
-% :- include('fact.pl').
-
 :- dynamic(playerPosition/2). % playerPosition(X, Y)
 :- dynamic(grassPosition/2). % grassPosition(X, Y)
 
@@ -7,6 +5,7 @@
 
 :- dynamic(pokemonOnMap/4). % pokemonOnMap(ID, X, Y, Species)
 :- dynamic(pokemonEntity/2). % pokemonEntity(ID, Species)
+:- dynamic(expOfId/2). % expOfId(ID, Exp)
 
 :- dynamic(moveCount/1). % moveCount(Count)
 
@@ -82,13 +81,14 @@ spawnPokemon(Rarity, Quantity) :-
     !,
     calcId(ID),
     assertz(pokemonEntity(ID, Species)), assertz(pokemonOnMap(ID, X, Y, Species)),
+    random(3, 15, Level), level(Exp, Species, Level), assertz(expOfId(ID, Exp)),
     Remaining is Quantity - 1,
     spawnPokemon(Rarity, Remaining).
 
 isPokemonEncountered :- % Bertemu dengan pokemon yang berada di tile kosong
     playerPosition(X, Y), \+ grassPosition(X, Y),      
     pokemonOnMap(_, X, Y, Species), rarity(Species, Rarity),
-    format('Kamu menemukan pokemon dengan rarity ~w! Pilih opsi:', [Rarity]), nl,
+    format('Kamu menemukan pokemon dengan rarity %s! Pilih opsi:', [Rarity]), nl,
     write('    1. Bertarung'), nl,
     write('    2. Tangkap'), nl,
     write('    3. Kabur (noob)'), nl, !.
@@ -97,7 +97,7 @@ isPokemonEncountered :- % Bertemu dengan pokemon yang berada di semak-semak
     playerPosition(X, Y), grassPosition(X, Y),      
     write('Kamu memasuki semak-semak!'), nl,        
     pokemonOnMap(_, X, Y, Species), rarity(Species, Rarity),
-    format('Kamu menemukan pokemon dengan rarity ~w! Pilih opsi:', [Rarity]), nl,
+    format('Kamu menemukan pokemon dengan rarity %s! Pilih opsi:', [Rarity]), nl,
     write('    1. Bertarung'), nl,
     write('    2. Tangkap'), nl,
     write('    3. Kabur (noob)'), nl, !.

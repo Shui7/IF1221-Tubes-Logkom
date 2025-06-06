@@ -20,8 +20,6 @@
 
 :- dynamic(skillCooldown/3). % skillCooldown(Id, Skill, TurnsLeft)
 
-:- dynamic(expOfId/2).
-
 superEfektif(fire, ice).
 superEfektif(water, fire).
 superEfektif(water, rock).
@@ -87,7 +85,7 @@ calcAppliedDamage(Id1, S1, Id2, Damage) :-
   pokemonEntity(Id1, P2),
   skillPower(S1, Power), atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
-  Damage1 is Power * Atk // Def2 // 5,
+  Damage1 is Power * Atk * 5 // Def2,
   modifierType(S1, P2, Damage1, Damage).
 
 /* Skill attack, attacker has bubble effect */
@@ -96,7 +94,7 @@ calcAppliedDamage(Id1, S1, Id2, Damage) :-
   pokemonEntity(Id1, P2),
   skillPower(S1, Power), atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
-  Damage1 is Power * (Atk - 5) // Def2 // 5,
+  Damage1 is Power * (Atk - 5) * 5 // Def2,
   modifierType(S1, P2, Damage1, Damage).
 
 /* Standard attack */
@@ -104,14 +102,14 @@ calcAppliedDamage(Id1, Id2, Damage) :-
   \+ bubbleEffect(Id1), !,
   atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
-  Damage is Atk // Def2 // 5.
+  Damage is Atk * 5 // Def2.
 
 /* Standard attack, attacker has bubble effect */
 calcAppliedDamage(Id1, Id2, Damage) :-
   bubbleEffect(Id1), !,
   atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
-  Damage is (Atk - 5) // Def2 // 5.
+  Damage is (Atk - 5) * 5 // Def2.
 
 level(Exp, Pokemon, Level) :-
   integer(Exp),
@@ -149,7 +147,7 @@ gainExp(Id1, Id2) :-
   expGained(Id2, ExpDiff), expOfId(Id1, OldExp),
   retract(expOfId(Id1, OldExp)), assertz(Id1, OldExp + ExpDiff),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, Level),
-  format('~s (Lv. ~d) gained ~d experience!', [Name, Level, ExpDiff]).
+  format('%s (Lv. %d) gained %d experience!', [Name, Level, ExpDiff]).
 
 hp(Id, HP) :-
   pokemonEntity(Id, P),
@@ -190,25 +188,28 @@ switch(_IdDeck, _IdTas) :-
   % If tas is already implemented
 
 canUseSkill(Id, Skill) :-  
-  ( skillCooldown(Id, Skill, _) -> true ;
-    skillName(Skill, NameS),
-    format('Skill "~s" sedang cooldown selama 1 turn lagi!\n', [NameS]),
-    !, fail
+  ( skillCooldown(Id, Skill, _) 
+    -> 
+      skillName(Skill, NameS),
+      format('Skill "%s" sedang cooldown selama 1 turn lagi!\n', [NameS]),
+      !, fail
+    ; true
   ).
 
 skill(SkillOrder) :-
   SkillOrder == 1,
   isInBattle(1),
-  playerBattlePokemon(PId), skill1(PId, Skill1), 
+  playerBattlePokemon(PId), pokemonEntity(PId, Pokemon),
+  skill1(Pokemon, Skill1), 
   canUseSkill(PId, Skill1),
   enemyTurn(3).
 
 skill(SkillOrder) :-
   SkillOrder == 2,
   isInBattle(1),
-  playerBattlePokemon(PId), levelOfId(PId, Level),
+  playerBattlePokemon(PId), levelOfId(PId, Level), pokemonEntity(PId, Pokemon),
   Level >= 5,  
-  skill2(PId, Skill2),
+  skill2(Pokemon, Skill2),
   canUseSkill(PId, Skill2),
   enemyTurn(4).
 
@@ -223,7 +224,7 @@ changeHp(Id, Difference) :- !,
   clamp(OldHp + Difference, 0, MaxHp, NewHp),
   retract(currHp(Id, OldHp)), assertz(currHp(Id, NewHp)),
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name), hp(Id, MaxHp),
-  format('HP ~s ~d/~d (~d)\n', [Name, NewHp, MaxHp, Difference]).
+  format('HP %s %d/%d (%d)\n', [Name, NewHp, MaxHp, Difference]).
 
 isEnemyFirst(PlayerDecision, EnemyDecision) :-
   EnemyDecision == 2,
@@ -234,19 +235,19 @@ applySkillEffect(Id1, _, rest) :- !,
   changeHp(Id1, HP * 40 // 100),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name),
   retractall(sleepEffect(Id1, _)), assertz(sleepEffect(Id1, 2)),
-  format("~s takes a rest\n", [Name]).
+  format("%s takes a rest\n", [Name]).
 
 applySkillEffect(_, Id2, Skill) :-
   skillHasEffect(Skill),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
   Pokemon == mewtwo, !,
-  format("~s is immune to all status effects!\n", [Name]).
+  format("%s is immune to all status effects!\n", [Name]).
 
 applySkillEffect(_, Id2, psychicBlast) :- !,
   (random(0, 100, X), X =< 20
   -> retractall(confusedEffect(Id2)), assertz(confusedEffect(Id2)),
      pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-     format("Applied confused to ~s for 1 turn \n", [Name])
+     format("Applied confused to %s for 1 turn \n", [Name])
   ; true).  
 
 applySkillEffect(Id1, Id2, mindShock) :- !,
@@ -257,30 +258,30 @@ applySkillEffect(Id1, Id2, mindShock) :- !,
         calcAppliedDamage(EId, mindShock, OtherPId, DamageToEnemy),
         changeHp(OtherPId, -DamageToEnemy),
         pokemonEntity(OtherPId, Pokemon), pokemonName(Pokemon, Name),
-        format('Damage: ~d\n', [DamageToEnemy]),
-        format('~s terkena area damage!\n', [Name]))
+        format('Damage: %d\n', [DamageToEnemy]),
+        format('%s terkena area damage!\n', [Name]))
     ; true
   ).
 
 applySkillEffect(_, Id2, ember) :- !,
   retractall(hpLossEffect(Id2, _, _)), assertz(hpLossEffect(Id2, 3, 2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format("Applied burn to ~s for ~d turns \n", [Name, 2]).
+  format("Applied burn to %s for %d turns \n", [Name, 2]).
 
 applySkillEffect(_, Id2, fireSpin) :- !,
   retractall(hpLossEffect(Id2, _, _)), assertz(hpLossEffect(Id2, 5, 2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format("Applied fire spin to ~s for ~d turns \n", [Name, 2]).
+  format("Applied fire spin to %s for %d turns \n", [Name, 2]).
 
 applySkillEffect(_, Id2, bubble) :- !,
   retractall(bubbleEffect(Id2)), assertz(bubbleEffect(Id2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format("Applied bubble to ~s for the rest of the battle \n", [Name]).
+  format("Applied bubble to %s for the rest of the battle \n", [Name]).
 
 applySkillEffect(_, Id2, thunderShock) :- !,
   retractall(failAttackEffect(Id2, _, _)), assertz(failAttackEffect(Id2, 30, 1)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format("Applied thunder shock to ~s for ~d turns \n", [Name, 1]).
+  format("Applied thunder shock to %s for %d turns \n", [Name, 1]).
 
 applySkillEffect(_, _, _) :- !.
 
@@ -297,13 +298,13 @@ attackSucceeds(Id) :-
 
 attackFailReason(Id) :- confusedEffect(Id), !,
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-  format("~s is confused!\n", [Name]).
+  format("%s is confused!\n", [Name]).
 attackFailReason(Id) :- sleepEffect(Id, _), !,
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-  format("~s is asleep!\n", [Name]).
+  format("%s is asleep!\n", [Name]).
 attackFailReason(Id) :-
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),  
-  format("~s failed to attack!\n", [Name]).
+  format("%s failed to attack!\n", [Name]).
 
 /*
 PlayerDecision and EnemyDecision each correlates to:
@@ -333,10 +334,10 @@ processPlayer(PlayerDecision) :-
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
-  format('~s menyerang ~s!\n', [NameP, NameE]),
+  format('%s menyerang %s!\n', [NameP, NameE]),
   (attackSucceeds(PId)
   ->  calcAppliedDamage(PId, EId, DamageToEnemy),
-      format('Damage: ~d\n', [DamageToEnemy]),
+      format('Damage: %d\n', [DamageToEnemy]),
       changeHp(EId, -DamageToEnemy)
   ;   attackFailReason(PId)
   ).
@@ -345,7 +346,7 @@ processPlayer(PlayerDecision) :-
   PlayerDecision == 2, isInBattle(1), !,
   playerBattlePokemon(PId),
   pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
-  format('~s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameP]),
+  format('%s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameP]),
   retractall(defendEffect(PId, _, _)),
   assertz(defendEffect(PId, 30, 1)).
 
@@ -354,10 +355,10 @@ processPlayer(PlayerDecision) :-
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   skill1(PlayerPokemon, Skill1), skillName(Skill1, NameS),
-  format('~s menggunakan skill "~s"!\n', [NameP, NameS]),
+  format('%s menggunakan skill "%s"!~n', [NameP, NameS]),
   (attackSucceeds(PId)
   ->  calcAppliedDamage(PId, Skill1, EId, DamageToEnemy),
-      format('Damage: ~d\n', [DamageToEnemy]),
+      format('Damage: %d\n', [DamageToEnemy]),
       once(applySkillEffect(PId, EId, Skill1)),
       changeHp(EId, -DamageToEnemy)
   ;   attackFailReason(PId)
@@ -368,10 +369,10 @@ processPlayer(PlayerDecision) :-
   playerBattlePokemon(PId), enemyBattlePokemon(EId),
   pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
   skill2(PlayerPokemon, Skill2), skillName(Skill2, NameS),
-  format('~s menggunakan skill "~s"!\n', [NameP, NameS]),
+  format('%s menggunakan skill "%s"!\n', [NameP, NameS]),
   (attackSucceeds(PId)
   ->  calcAppliedDamage(PId, Skill2, EId, DamageToEnemy),
-      format('Damage: ~d\n', [DamageToEnemy]),
+      format('Damage: %d\n', [DamageToEnemy]),
       once(applySkillEffect(PId, EId, Skill2)),
       changeHp(EId, -DamageToEnemy)
   ;   attackFailReason(PId)
@@ -384,10 +385,10 @@ processEnemy(EnemyDecision) :-
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   pokemonEntity(PId, PlayerPokemon), pokemonName(PlayerPokemon, NameP),
-  format('~s menyerang ~s!\n', [NameE, NameP]),
+  format('%s menyerang %s!\n', [NameE, NameP]),
   (attackSucceeds(EId)
   ->  calcAppliedDamage(EId, PId, DamageToPlayer),
-      format('Damage: ~d\n', [DamageToPlayer]),
+      format('Damage: %d\n', [DamageToPlayer]),
       changeHp(PId, -DamageToPlayer)
   ;   attackFailReason(EId)
   ).
@@ -396,7 +397,7 @@ processEnemy(EnemyDecision) :-
   EnemyDecision == 2, isInBattle(1), !,
   enemyBattlePokemon(EId),
   pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
-  format('~s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameE]),
+  format('%s dalam posisi bertahan! Defense naik 30%% untuk 1 turn.\n', [NameE]),
   retractall(defendEffect(EId, _, _)), assertz(defendEffect(EId, 30, 1)).
 
 processEnemy(EnemyDecision) :-
@@ -404,10 +405,10 @@ processEnemy(EnemyDecision) :-
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   skill1(EnemyPokemon, Skill1), skillName(Skill1, NameS),
-  format('~s menggunakan skill "~s"!\n', [NameE, NameS]),
+  format('%s menggunakan skill "%s"!\n', [NameE, NameS]),
   (attackSucceeds(EId)
   ->  calcAppliedDamage(EId, Skill1, PId, DamageToPlayer),
-      format('Damage: ~d\n', [DamageToPlayer]),
+      format('Damage: %d\n', [DamageToPlayer]),
       once(applySkillEffect(EId, PId, Skill1)),
       changeHp(PId, -DamageToPlayer)
   ;   attackFailReason(EId)
@@ -418,10 +419,10 @@ processEnemy(EnemyDecision) :-
   enemyBattlePokemon(EId), playerBattlePokemon(PId),
   pokemonEntity(EId, EnemyPokemon), pokemonName(EnemyPokemon, NameE),
   skill2(EnemyPokemon, Skill2), skillName(Skill2, NameS),
-  format('~s menggunakan skill "~s"!\n', [NameE, NameS]),
+  format('%s menggunakan skill "%s"!\n', [NameE, NameS]),
   (attackSucceeds(EId)
   ->  calcAppliedDamage(EId, Skill2, PId, DamageToPlayer),
-      format('Damage: ~d\n', [DamageToPlayer]),
+      format('Damage: %d\n', [DamageToPlayer]),
       once(applySkillEffect(EId, PId, Skill2)),
       changeHp(PId, -DamageToPlayer)
   ;   attackFailReason(EId)
@@ -440,7 +441,7 @@ battleWin :-
   enemyBattlePokemon(EId),
   currHp(EId, HP), HP =< 0, !,
   pokemonEntity(EId, Pokemon), pokemonName(Pokemon, Name),
-  format('~s kalah!\n', [Name]),
+  write('Kamu memenangkan pertarungan!\n'),  
   forall(partyDeck(_, Id), gainExp(Id, EId)),
   battleExit.
 battleWin :- !.
@@ -462,13 +463,13 @@ battleTick :-
     (retract(hpLossEffect(Id, Amount, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(hpLossEffect(Id, Amount, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format("~s is no longer burned!\n", [Name])
+        format("%s is no longer burned!\n", [Name])
       ))),
   forall(failAttackEffect(Id, Perc, TurnsLeft),
     (retract(failAttackEffect(Id, Perc, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(failAttackEffect(Id, Perc, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format("~s is no longer paralyzed!\n", [Name])
+        format("%s is no longer paralyzed!\n", [Name])
     ))),
   forall(defendEffect(Id, Perc, TurnsLeft),
     (retract(defendEffect(Id, Perc, TurnsLeft)),
@@ -477,12 +478,12 @@ battleTick :-
     (retract(sleepEffect(Id, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(sleepEffect(Id, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format("~s is no longer asleep!\n", [Name])
+        format("%s is no longer asleep!\n", [Name])
     ))),
   forall(confusedEffect(Id),
     (retract(confusedEffect(Id)),
     pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-    format("~s is no longer confused!\n", [Name]))), 
+    format("%s is no longer confused!\n", [Name]))), 
   % decrement skill cooldown
   forall(skillCooldown(Id, Skill, TurnsLeft),
     (retract(skillCooldown(Id, Skill, TurnsLeft)),
@@ -499,9 +500,9 @@ pickPokemon :-
         ->  retractall(playerBattlePokemon(_)),
             assertz(playerBattlePokemon(PId)),
             pokemonEntity(PId, Pokemon), pokemonName(Pokemon, Name),
-            format('~s dipilih!\n', [Name])         
+            format('%s dipilih!\n', [Name])
           ; pokemonEntity(PId, Pokemon), pokemonName(Pokemon, Name),
-            format('~s sudah tidak bisa bertarung!\n', [Name]),
+            format('%s sudah tidak bisa bertarung!\n', [Name]),
             retractall(playerBattlePokemon(_)),
             pickPokemon)
     ; write('Pokemon tidak ditemukan di deck!\n'), 
@@ -535,11 +536,11 @@ setParty(IdxParty, IdxBag) :-
           retract(partyDeck(IdxParty, PokemonIdOld)),
           assertz(partyDeck(IdxParty, PokemonIdNew)),
           idToString(PokemonIdOld, StringOld), idToString(PokemonIdNew, StringNew),
-          format('Pemain menukar ~w di party dengan ~w di bag.~n', [StringOld, StringNew])
+          format('Pemain menukar %s di party dengan %s di bag.~n', [StringOld, StringNew])
         )
       ; assertz(partyDeck(IdxParty, PokemonIdNew)),
         idToString(PokemonIdNew, StringNew),
-        format('Pemain memasukkan ~w ke dalam party.~n', [StringNew])
+        format('Pemain memasukkan %s ke dalam party.~n', [StringNew])
       ),
       deleteItemAt(IdxBag),
       showParty
@@ -549,7 +550,7 @@ setParty(IdxParty, IdxBag) :-
 showParty :-
   write('Pokemon yang ada di party saat ini:'), nl,
   forall(between(0, 3, IdxParty), (
-      partyDeck(IdxParty, PokemonId) -> (idToString(PokemonId, String), Number is IdxParty+1, format('~d. ~w~n', [Number, String]));
-      (Number is IdxParty+1, format('~d.~n', [Number]))
+      partyDeck(IdxParty, PokemonId) -> (idToString(PokemonId, String), Number is IdxParty+1, format('%d. %s~n', [Number, String]));
+      (Number is IdxParty+1, format('%d.~n', [Number]))
     )
   ).

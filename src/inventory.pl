@@ -14,7 +14,7 @@ itemsPerRow(5).
 idToString(-1, 'Pokeball').
 idToString(ID, String):-
     pokemonEntity(ID, Species),
-    pokemon(Species, String).
+    pokemonName(Species, String).
 boxLength(20).
 
 % makeListEmpty(List, Size) :-
@@ -78,7 +78,7 @@ showBag :-
                         (
                             Padding is BoxLength - IndexLength - 1,
                             forall(between(1, Padding, _), write(' ')),
-                            format('(~w) ', [IndexString])
+                            format('(%s) ', [IndexString])
                         )
                     ;
                         (
@@ -88,7 +88,7 @@ showBag :-
                             atom_length(String, StringLength),
                             Padding is BoxLength - 1 - StringLength - IndexLength,
                             forall(between(1, Padding, _), write(' ')),
-                            format('(~w) ', [IndexString])
+                            format('(%s) ', [IndexString])
                         )
                 )
             ),
