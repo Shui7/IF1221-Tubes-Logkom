@@ -185,7 +185,7 @@ gainExp(Id1, Id2) :-
   NewExp is OldExp + ExpDiff,
   retract(expOfId(Id1, OldExp)), assertz(expOfId(Id1, NewExp)),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, Level),
-  format('%s (Lv. %d) gained %d experience!', [Name, Level, ExpDiff]).
+  format('%s (Lv. %d) gained %d experience!', [Name, Level, ExpDiff]), nl.
 
 hp(Id, HP) :-
   pokemonEntity(Id, P),
@@ -472,24 +472,28 @@ battleExit :-
   retractall(bubbleEffect(_)).
 
 battleWin :-
-  enemyBattlePokemon(EId),
+  enemyBattlePokemon(EId), pokemonEntity(EId, EPokemon), pokemonName(EPokemon, Name),
   currHp(EId, HP), HP =< 0, !,  
+  printBattle,
   write('Kamu memenangkan pertarungan!\n'),  
   forall(partyDeck(_, Id), gainExp(Id, EId)),
+  format('%s sekarang ditangkap.', [Name]), nl,
+  capturePokemon(EId, EPokemon),
   battleExit.
 battleWin :- !.
 
 battleLost :-
   forall(partyDeck(_, PId), (currHp(PId, HP), HP =< 0)), !,
+  printBattle,
   write('Semua Pokemon sudah tidak bisa bertarung!\n'),
   battleExit.
 battleLost :- !.
 
 battleTick :-
   (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
-  printBattle,
   battleWin, battleLost,
   isInBattle(1), !,
+  printBattle,
   % apply effects  
   forall(hpLossEffect(Id, Amount, _), changeHp(Id, -Amount)),
   % decrement each effect

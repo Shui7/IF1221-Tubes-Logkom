@@ -28,20 +28,10 @@ interact :-
 /* Battle */
 interactChoice(1, PkmId, Species) :-
     write('Persiapkan dirimu!'), nl,
-    write('Pertarungan yang epik baru saja dimulai!'), nl,
-    playerActivePokemon(IdPlayer),
-    retractall(playerBattlePokemon(_)),
-    assertz(playerBattlePokemon(IdPlayer)),
+    write('Pertarungan yang epik baru saja dimulai!'), nl,    
     retractall(enemyBattlePokemon(_)),
-    assertz(enemyBattlePokemon(PkmId)),
-    enterBattle,
-    (
-        currHp(PkmId, 0) ->            
-            format('%s sekarang ditangkap.', [Species]), nl,
-            capturePokemon(PkmId, Species)
-    ;   currHp(IdPlayer, 0) -> true
-    ;   true
-    ).
+    assertz(enemyBattlePokemon(PkmId)),    
+    enterBattle.
 
 /* Catch */
 interactChoice(2, PkmId, Species) :-
@@ -57,23 +47,10 @@ interactChoice(2, PkmId, Species) :-
             capturePokemon(PkmId, Species)
         ;   write('Kamu gagal menangkap pokemon!'), nl,
             write('Persiapkan dirimu!'), nl,
-            write('Pertarungan yang epik baru saja dimulai!'), nl,
-            playerActivePokemon(IdPlayer),
-            retractall(playerBattlePokemon(_)),
-            assertz(playerBattlePokemon(IdPlayer)),
+            write('Pertarungan yang epik baru saja dimulai!'), nl,            
             retractall(enemyBattlePokemon(_)),
             assertz(enemyBattlePokemon(PkmId)),
-            enterBattle,
-            (
-                currHp(PkmId, 0) ->
-                    write('Kamu memenangkan pertarungan! Pokémon '), write(Species),
-                    write('sekarang ditangkap.'), nl,
-                    capturePokemon(PkmId, Species)
-            ;   currHp(IdPlayer, 0) ->
-                    write('Kamu kalah... ambil hikmahnya aja yaa.'), nl,
-                    true
-            ;   true
-            )
+            enterBattle,            
         )
     ;   write('Tidak ada pokeball!'), nl
     ).
@@ -84,30 +61,41 @@ interactChoice(3, _, _) :-
     write('Skill issue.'), nl.
 
 hasFreePokeball :-
-    itemsInBag(Bag),
+    itemsInBag(Bag, _),
     member(-1, Bag).
 
 usePokeball :-
-    itemsInBag(Bag),
+    itemsInBag(Bag, Count),
     select(-1, Bag, NewBag),
-    retract(itemsInBag(Bag)),
-    assertz(itemsInBag(NewBag)).
+    NewCount is Count - 1,
+    retract(itemsInBag(Bag, Count)),
+    assertz(itemsInBag(NewBag, NewCount)).
 
 addPokemontoBag(PkmId) :-
-    itemsInBag(Bag),
-    append(Front, [0|Rest], Bag),
-    append(Front, [PkmId|Rest], NewBag),
-    retract(itemsInBag(Bag)),
-    assertz(itemsInBag(NewBag)).
+    itemsInBag(Bag, Count),
+    (member(0, Bag)
+        ->  append(Front, [0|Rest], Bag), % implisit
+            append(Front, [PkmId|Rest], NewBag),
+            NewCount is Count
+        ;   append(Bag, [PkmId], NewBag), % eksplisit
+            NewCount is Count + 1
+    ),
+    retract(itemsInBag(Bag, Count)),
+    assertz(itemsInBag(NewBag, NewCount)).
 
 hasEmptySlot :-
-    itemsInBag(Bag),
-    member(0, Bag).
+    itemsInBag(Bag, Count),
+    bagSize(BagSize),
+    (member(0, Bag); Count < BagSize).
 
 capturePokemon(PkmId, Species) :-
+    pokemonName(Species, Name),
     (   \+ hasEmptySlot
-    ->  write('Tas penuh! Tidak dapat menangkap '), write(Species), nl
-    ;   retract(pokemonOnMap(PkmId, _, _, Species)),
-        addPokemontoBag(PkmId),
-        write('Pokemon '), write(Species), write(' berhasil ditangkap!'), nl
+    ->  write('Tas penuh! Tidak dapat menangkap '), write(Name), nl
+    ;   (   hasFreePokeball
+        ->  retract(pokemonOnMap(PkmId, _, _, Species)),
+            usePokeball, addPokemontoBag(PkmId),
+            write('Pokemon '), write(Name), write(' berhasil ditangkap!'), nl
+        ;   write('Tidak ada pokeball! Tidak dapat menangkap '), write(Name), nl
+        )
     ).
