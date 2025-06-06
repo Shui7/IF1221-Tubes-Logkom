@@ -22,6 +22,7 @@ pokemonName(pikachu, 'Pikachu').
 pokemonName(geodude, 'Geodude').
 pokemonName(snorlax, 'Snorlax').
 pokemonName(articuno, 'Articuno').
+pokemonName(mewtwo, 'Mewtwo').
 
 rarity(charmander, common).
 rarity(squirtle, common).

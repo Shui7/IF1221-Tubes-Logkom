@@ -26,7 +26,7 @@ interact :-
     ).
 
 /* Battle */
-interactChoice(1, PkmId, Species) :-
+interactChoice(1, PkmId, _) :-
     write('Persiapkan dirimu!'), nl,
     write('Pertarungan yang epik baru saja dimulai!'), nl,    
     retractall(enemyBattlePokemon(_)),
@@ -50,7 +50,7 @@ interactChoice(2, PkmId, Species) :-
             write('Pertarungan yang epik baru saja dimulai!'), nl,            
             retractall(enemyBattlePokemon(_)),
             assertz(enemyBattlePokemon(PkmId)),
-            enterBattle,            
+            enterBattle          
         )
     ;   write('Tidak ada pokeball!'), nl
     ).
@@ -93,7 +93,7 @@ capturePokemon(PkmId, Species) :-
     (   \+ hasEmptySlot
     ->  write('Tas penuh! Tidak dapat menangkap '), write(Name), nl
     ;   (   hasFreePokeball
-        ->  retract(pokemonOnMap(PkmId, _, _, Species)),
+        ->  (pokemonOnMap(PkmId, _, _, Species) -> retract(pokemonOnMap(PkmId, _, _, Species)) ; true),
             usePokeball, addPokemontoBag(PkmId),
             write('Pokemon '), write(Name), write(' berhasil ditangkap!'), nl
         ;   write('Tidak ada pokeball! Tidak dapat menangkap '), write(Name), nl

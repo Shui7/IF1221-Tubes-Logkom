@@ -288,12 +288,14 @@ applySkillEffect(Id1, Id2, mindShock) :- !,
   assertz(skillCooldown(Id1, mindShock, 2)),
   enemyBattlePokemon(EId),
   (EId == Id1, partyDeck(_, OtherPId), OtherPId \= Id2
-    -> forall(partyDeck(_, OtherPId), OtherPId \= Id2, 
-        calcAppliedDamage(EId, mindShock, OtherPId, DamageToEnemy),
-        changeHp(OtherPId, -DamageToEnemy),
-        pokemonEntity(OtherPId, Pokemon), pokemonName(Pokemon, Name),
-        format('Damage: %d\n', [DamageToEnemy]),
-        format('%s terkena area damage!\n', [Name]))
+    -> forall((partyDeck(_, OtherPId), OtherPId \= Id2),
+        (
+            calcAppliedDamage(EId, mindShock, OtherPId, DamageToEnemy),
+            changeHp(OtherPId, -DamageToEnemy),
+            pokemonEntity(OtherPId, Pokemon), pokemonName(Pokemon, Name),
+            format('Damage: %d\n', [DamageToEnemy]),
+            format('%s terkena area damage!\n', [Name])
+        ))
     ; true
   ).
 
@@ -350,7 +352,7 @@ PlayerDecision and EnemyDecision each correlates to:
 processBattle(PlayerDecision, EnemyDecision) :-
   isEnemyFirst(PlayerDecision, EnemyDecision),
   processEnemy(EnemyDecision),
-  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
+  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> printBattle, pickPokemon ; true),
   battleWin, battleLost,
   processPlayer(PlayerDecision),
   battleTick.
@@ -358,7 +360,7 @@ processBattle(PlayerDecision, EnemyDecision) :-
 processBattle(PlayerDecision, EnemyDecision) :-
   \+ isEnemyFirst(PlayerDecision, EnemyDecision),
   processPlayer(PlayerDecision),
-  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> pickPokemon ; true),
+  (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> printBattle, pickPokemon ; true),
   battleWin, battleLost,
   processEnemy(EnemyDecision),
   battleTick.
@@ -529,6 +531,7 @@ battleTick :-
 battleTick :- isInBattle(0), !.
 
 pickPokemon :-  
+  \+ (forall(partyDeck(_, PId), (currHp(PId, HP), HP =< 0))), !,
   showParty,
   write('Pilih Pokemon untuk bertarung (0-3): '),
   read(DeckIdxRaw),
@@ -547,6 +550,7 @@ pickPokemon :-
     ; write('Pokemon tidak ditemukan di deck!\n'), 
       pickPokemon
   ).
+pickPokemon :- !.
 
 enterBattle :-
   retractall(hpLossEffect(_, _, _)),  

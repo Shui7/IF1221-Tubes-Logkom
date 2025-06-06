@@ -1,70 +1,60 @@
 % :- include('map.pl').
 % :- include('interact.pl').
 
-moveUp :- 
+moveTick(Msg) :-
     moveCount(Count), Count > 0,
+    retractall(moveCount(_)), NewCount is Count - 1, assertz(moveCount(NewCount)),
+    ( NewCount =:= 0 -> 
+        write('Mewtwo muncul di depanmu! Bersiaplah untuk bertarung!'), nl,
+        idCounter(ID),
+        EId is ID + 1,
+        retract(idCounter(ID)), assertz(idCounter(EId)),
+        assertz(pokemonEntity(EId, mewtwo)),
+        level(Exp, mewtwo, 20), assertz(expOfId(EId, Exp)),
+        retractall(enemyBattlePokemon(_)), assertz(enemyBattlePokemon(EId)),
+        enterBattle
+    ;   write(Msg), nl,
+        format('Move left: %d', [NewCount]), nl,
+        write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
+        interact
+    ).
+
+moveUp :- 
     playerPosition(X, Y), 
     NewPos is Y - 1,
-    mapSize(_), NewPos > 0,
+    mapSize(_), NewPos > 0, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    NewCount is Count - 1, !,
-    retractall(moveCount(_)), assertz(moveCount(NewCount)),
-    write('Bergerak ke atas'), nl,
-    format('Move left: %d', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact.    
-
+    moveTick('Bergerak ke atas').
 moveUp :-
     write('Gagal bergerak ke atas!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveRight :- 
-    moveCount(Count), Count > 0,
     playerPosition(X, Y), 
     NewPos is X + 1,
-    mapSize(Size), NewPos =< Size,
+    mapSize(Size), NewPos =< Size, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    NewCount is Count - 1, !,
-    retractall(moveCount(_)), assertz(moveCount(NewCount)),
-    write('Bergerak ke kanan'), nl,
-    format('Move left: %d', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact, !.    
-
+    moveTick('Bergerak ke kanan').
 moveRight :-
     write('Gagal bergerak ke kanan!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveLeft :- 
-    moveCount(Count), Count > 0,
     playerPosition(X, Y), 
     NewPos is X - 1,
-    mapSize(_), NewPos > 0,
+    mapSize(_), NewPos > 0, !,  
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    NewCount is Count - 1, !,
-    retractall(moveCount(_)), assertz(moveCount(NewCount)),
-    write('Bergerak ke kiri'), nl,
-    format('Move left: %d', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact.    
-
+    moveTick('Bergerak ke kiri').
 moveLeft :-
     write('Gagal bergerak ke kiri!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
 
 moveDown :-         
-    moveCount(Count), Count > 0,
     playerPosition(X, Y),
     NewPos is Y + 1,
-    mapSize(Size), NewPos =< Size,
+    mapSize(Size), NewPos =< Size, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    NewCount is Count - 1, !,
-    retractall(moveCount(_)), assertz(moveCount(NewCount)),
-    write('Bergerak ke bawah'), nl,
-    format('Move left: %d', [NewCount]), nl,
-    write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-    interact.
-
+    moveTick('Bergerak ke bawah').
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
