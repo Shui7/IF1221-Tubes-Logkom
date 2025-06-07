@@ -1,5 +1,6 @@
 % :- include('map.pl').
 % :- include('interact.pl').
+:- include('battle.pl').
 
 moveTick(Msg) :-
     moveCount(Count), Count > 0,
@@ -15,6 +16,13 @@ moveTick(Msg) :-
         enterBattle
     ;   write(Msg), nl,
         format('Move left: %d', [NewCount]), nl,
+        forall(partyDeck(_, PId), 
+            (
+                hp(PId, MaxHP),
+                HpChange is (MaxHP * 20 // 100),
+                changeHp(PId, HpChange)
+            )
+        ),
         write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
         interact
     ).

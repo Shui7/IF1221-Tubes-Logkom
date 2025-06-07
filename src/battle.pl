@@ -252,13 +252,17 @@ enemyTurn(PlayerDecision) :-
   random(1, 5, EnemyDecision),
   processBattle(PlayerDecision, EnemyDecision).
 
-changeHp(Id, Difference) :- !,
+changeHp(Id, Difference) :-
+  Difference \= 0,
   currHp(Id, OldHp),
   hp(Id, MaxHp),
   clamp(OldHp + Difference, 0, MaxHp, NewHp),
+  NewHp \= OldHp, !,
   retract(currHp(Id, OldHp)), assertz(currHp(Id, NewHp)),
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name), hp(Id, MaxHp),
-  format('HP %s %d/%d (%d)\n', [Name, NewHp, MaxHp, Difference]).
+  Difference1 is NewHp - OldHp,
+  format('HP %s %d/%d (%d)\n', [Name, NewHp, MaxHp, Difference1]).
+changeHp(_, _) :- !.
 
 isEnemyFirst(PlayerDecision, EnemyDecision) :-
   EnemyDecision == 2,
@@ -557,13 +561,6 @@ enterBattle :-
   retractall(failAttackEffect(_, _, _)),
   retractall(defendEffect(_, _, _)),
   retractall(bubbleEffect(_)),    
-  forall(pokemonEntity(Id, _), 
-    ( currHp(Id, _)
-      ->  true
-      ;   hp(Id, HP),
-          assertz(currHp(Id, HP))
-    )
-  ),
   pickPokemon,
   retractall(isInBattle(0)),
   assertz(isInBattle(1)),

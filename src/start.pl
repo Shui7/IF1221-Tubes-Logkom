@@ -25,6 +25,13 @@ start_game :-
     write('pokemon, wow!'), nl,
     starterPokemonCount(StarterCount),
     forall(between(1,StarterCount, Counter), selectStarterPokemon(Counter)),
+    forall(pokemonEntity(Id, _), 
+        ( currHp(Id, _)
+            ->  true
+            ;   hp(Id, HP),
+                assertz(currHp(Id, HP))
+        )
+    ),
     !.
 
 selectStarterPokemon(Urutan) :-
