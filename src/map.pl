@@ -96,6 +96,8 @@ spawnPokecenter :-
 
 showMap :-
     mapSize(Size),
+    (moveCount(Count) -> true ; Count = 0),
+    format('Move left: %d~n', [Count]),
     write('   '),
     forall(between(1, Size, X), (format(' %2d ', [X]))),
     nl,

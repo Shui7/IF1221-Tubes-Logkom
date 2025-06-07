@@ -17,7 +17,10 @@ interact :-
         showMap,
         read(Choice),
         interactChoice(Choice, PkmId, Species)
-    ;   write('Tidak ada pokemon di sini.'), nl
+    ;   grassPosition(X, Y)
+    ->  
+        write('Kamu memasuki semak-semak!'), nl,
+        write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl
     ).
 
 /* Battle */
