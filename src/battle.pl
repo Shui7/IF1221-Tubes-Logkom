@@ -183,9 +183,14 @@ levelOfId(Id, Level) :-
 gainExp(Id1, Id2) :-
   expGained(Id2, ExpDiff), expOfId(Id1, OldExp),
   NewExp is OldExp + ExpDiff,
+  levelOfId(Id1, OldLevel),
   retract(expOfId(Id1, OldExp)), assertz(expOfId(Id1, NewExp)),
-  pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, Level),
-  format('%s (Lv. %d) gained %d experience!', [Name, Level, ExpDiff]), nl.
+  pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, NewLevel),
+  format('%s mendapatkan %d experience!', [Name, ExpDiff]), nl,
+  ( OldLevel < NewLevel -> 
+    format('Level up! %s naik ke level %d!', [Name, NewLevel]), nl,
+    write('Stat meningkat: HP +2, ATK +1, DEF +1'), nl
+  ; true ).
 
 hp(Id, HP) :-
   pokemonEntity(Id, P),
@@ -273,19 +278,19 @@ applySkillEffect(Id1, _, rest) :- !,
   changeHp(Id1, HP * 40 // 100),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name),
   retractall(sleepEffect(Id1, _)), assertz(sleepEffect(Id1, 2)),
-  format('%s takes a rest\n', [Name]).
+  format('%s pulih 40% HP dan tertidur selama 1 turn.\n', [Name]).
 
 applySkillEffect(_, Id2, Skill) :-
   skillHasEffect(Skill),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
   Pokemon == mewtwo, !,
-  format('%s is immune to all status effects!\n', [Name]).
+  format('%s kebal terhadap semua efek!\n', [Name]).
 
 applySkillEffect(_, Id2, psychicBlast) :- !,
   (random(0, 100, X), X =< 20
   -> retractall(confusedEffect(Id2)), assertz(confusedEffect(Id2)),
      pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-     format('Applied confused to %s for 1 turn \n', [Name])
+     format('Memberikan efek bingung ke %s selama 1 turn.\n', [Name])
   ; true).  
 
 applySkillEffect(Id1, Id2, mindShock) :- !,
@@ -306,22 +311,22 @@ applySkillEffect(Id1, Id2, mindShock) :- !,
 applySkillEffect(_, Id2, ember) :- !,
   retractall(hpLossEffect(Id2, _, _)), assertz(hpLossEffect(Id2, 3, 2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format('Applied burn to %s for %d turns \n', [Name, 2]).
+  format('Memberikan efek burn ke %s selama %d turn. \n', [Name, 2]).
 
 applySkillEffect(_, Id2, fireSpin) :- !,
   retractall(hpLossEffect(Id2, _, _)), assertz(hpLossEffect(Id2, 5, 2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format('Applied fire spin to %s for %d turns \n', [Name, 2]).
+  format('Memberikan efek fire spin ke %s selama %d turn. \n', [Name, 2]).
 
 applySkillEffect(_, Id2, bubble) :- !,
   retractall(bubbleEffect(Id2)), assertz(bubbleEffect(Id2)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format('Applied bubble to %s for the rest of the battle \n', [Name]).
+  format('Memberikan efek bubble ke %s selama battle. \n', [Name]).
 
 applySkillEffect(_, Id2, thunderShock) :- !,
   retractall(failAttackEffect(Id2, _, _)), assertz(failAttackEffect(Id2, 30, 1)),
   pokemonEntity(Id2, Pokemon), pokemonName(Pokemon, Name),
-  format('Applied thunder shock to %s for %d turns \n', [Name, 1]).
+  format('Memberikan efek thunder shock ke %s selama %d turn. \n', [Name, 1]).
 
 applySkillEffect(_, _, _) :- !.
 
@@ -338,13 +343,13 @@ attackSucceeds(Id) :-
 
 attackFailReason(Id) :- confusedEffect(Id), !,
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-  format('%s is confused!\n', [Name]).
+  format('%s sedang bingung!\n', [Name]).
 attackFailReason(Id) :- sleepEffect(Id, _), !,
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-  format('%s is asleep!\n', [Name]).
+  format('%s sedang tidur!\n', [Name]).
 attackFailReason(Id) :-
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),  
-  format('%s failed to attack!\n', [Name]).
+  format('%s gagal menyerang!\n', [Name]).
 
 /*
 PlayerDecision and EnemyDecision each correlates to:
@@ -507,13 +512,13 @@ battleTick :-
     (retract(hpLossEffect(Id, Amount, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(hpLossEffect(Id, Amount, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format('%s is no longer burned!\n', [Name])
+        format('%s sudah tidak lagi burned!\n', [Name])
       ))),
   forall(failAttackEffect(Id, Perc, TurnsLeft),
     (retract(failAttackEffect(Id, Perc, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(failAttackEffect(Id, Perc, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format('%s is no longer paralyzed!\n', [Name])
+        format('%s sudah tidak lagi paralyzed!\n', [Name])
     ))),
   forall(defendEffect(Id, Perc, TurnsLeft),
     (retract(defendEffect(Id, Perc, TurnsLeft)),
@@ -522,12 +527,12 @@ battleTick :-
     (retract(sleepEffect(Id, TurnsLeft)),
     (TurnsLeft > 1 -> assertz(sleepEffect(Id, TurnsLeft - 1)) 
       ; pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-        format('%s is no longer asleep!\n', [Name])
+        format('%s sudah tidak lagi tidur!\n', [Name])
     ))),
   forall(confusedEffect(Id),
     (retract(confusedEffect(Id)),
     pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),
-    format('%s is no longer confused!\n', [Name]))), 
+    format('%s sudah tidak lagi kebingungan!\n', [Name]))), 
   % decrement skill cooldown
   forall(skillCooldown(Id, Skill, TurnsLeft),
     (retract(skillCooldown(Id, Skill, TurnsLeft)),
