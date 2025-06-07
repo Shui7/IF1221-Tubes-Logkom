@@ -119,11 +119,16 @@ isPokemonEncountered :- % Tidak bertemu dengan pokemon saat memasuki semak-semak
 isPokemonEncountered :- !. % Tidak bertemu dengan pokemon di tile kosong
 
 showMap :-
-    mapSize(Size),
-    forall(between(1,Size,Y),
+    mapSize(Size),    
+    write('   '),
+    forall(between(1, Size, X), (format(' %2d ', [X]))),
+    nl,
+    write('   '),
+    forall(between(1, Size, _), write('+---')), write('+'), nl,
+    forall(between(1, Size, Y),
         (
-            forall(between(1,Size,_), write('+---')), write('+'), nl,
-            forall(between(1,Size,X),
+            format('%2d ', [Y]),
+            forall(between(1, Size, X),
                 (
                     write('| '),
                     (
