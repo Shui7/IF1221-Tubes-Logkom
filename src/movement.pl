@@ -1,12 +1,9 @@
 moveTick(Msg, WithHeal) :-
     moveCount(Count), Count > 0,
-    retractall(moveCount(_)),
-    NewCount is Count - 1,
-    assertz(moveCount(NewCount)),
+    retractall(moveCount(_)), NewCount is Count - 1, assertz(moveCount(NewCount)),
     questTick,
     generateQuestChance,
-
-    ( NewCount =:= 0 ->
+    ( NewCount =:= 0 -> 
         write('Mewtwo muncul di depanmu! Bersiaplah untuk bertarung!'), nl,
         idCounter(ID),
         EId is ID + 1,
@@ -15,8 +12,7 @@ moveTick(Msg, WithHeal) :-
         level(Exp, mewtwo, 20), assertz(expOfId(EId, Exp)),
         retractall(enemyBattlePokemon(_)), assertz(enemyBattlePokemon(EId)),
         enterBattle
-    ; 
-        write(Msg), nl,
+    ;   write(Msg), nl,
         format('Move left: %d', [NewCount]), nl,
         ( WithHeal == true ->
             forall(partyDeck(_, PId), 
@@ -26,10 +22,9 @@ moveTick(Msg, WithHeal) :-
                 changeHp(PId, HpChange)
             )
             ),
-            write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
-            ( interact -> true ; true )
-        ;   true
-        )
+            write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl
+        ; true ),
+        interact
     ).
 
 moveFail :-    
