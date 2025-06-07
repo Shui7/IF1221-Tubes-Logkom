@@ -148,20 +148,20 @@ calcAppliedDamage(Id1, Id2, Damage) :-
   Damage is (Atk - 5) * 5 // Def2.
 
 level(Exp, Pokemon, Level) :-
-  integer(Exp),
+  integer(Exp), !,
   rarity(Pokemon, Rarity),
   baseExpRarity(Rarity, BaseExp),
   levelAcc(Exp, BaseExp, 0, Level).
 level(Exp, Pokemon, Level) :-
   integer(Level),
-  Level > 0,
+  Level > 0, !,
   rarity(Pokemon, Rarity),
   baseExpRarity(Rarity, BaseExp),
   L1 is Level - 1,
   Exp is BaseExp * (L1 * Level) // 2.
 
 levelAcc(Exp, BaseExp, Acc, Acc) :-
-  Exp < BaseExp * Acc.
+  Exp < BaseExp * Acc, !.
 levelAcc(Exp, BaseExp, Acc, Level) :-
   Exp >= BaseExp * Acc,
   Exp2 is Exp - BaseExp * Acc,
@@ -219,14 +219,14 @@ atk(Id, Atk) :-
   Atk is ATK1 + Level.
 
 def(Id, Def) :-
-  \+ defendEffect(Id, _, _),
+  \+ defendEffect(Id, _, _), !,
   pokemonEntity(Id, P),
   levelOfId(Id, Level),
   baseDef(P, DEF1),
   Def is DEF1 + Level.
 
 def(Id, Def) :-
-  defendEffect(Id, DefPerc, _),
+  defendEffect(Id, DefPerc, _), !,
   levelOfId(Id, Level),
   pokemonEntity(Id, P),
   baseDef(P, DEF1),
@@ -250,7 +250,7 @@ canUseSkill(Id, Skill) :-
   ).
 
 skill(SkillOrder) :-
-  SkillOrder == 1,
+  SkillOrder == 1, !,
   isInBattle(1),
   playerBattlePokemon(PId), pokemonEntity(PId, Pokemon),
   skill1(Pokemon, Skill1), 
@@ -258,7 +258,7 @@ skill(SkillOrder) :-
   enemyTurn(3).
 
 skill(SkillOrder) :-
-  SkillOrder == 2,
+  SkillOrder == 2, !,
   isInBattle(1),
   playerBattlePokemon(PId), levelOfId(PId, Level), pokemonEntity(PId, Pokemon),
   Level >= 5,  
@@ -371,7 +371,7 @@ attackFailReason(Id) :- sleepEffect(Id, _), !,
   format('%s sedang tidur!\n', [Name]).
 attackFailReason(Id) :-
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name),  
-  format('%s gagal menyerang!\n', [Name]).
+  format('%s gagal menyerang!\n', [Name]), !.
 
 /*
 PlayerDecision and EnemyDecision each correlates to:
@@ -381,7 +381,7 @@ PlayerDecision and EnemyDecision each correlates to:
 4. skill 2
 */
 processBattle(PlayerDecision, EnemyDecision) :-
-  isEnemyFirst(PlayerDecision, EnemyDecision),
+  isEnemyFirst(PlayerDecision, EnemyDecision), !,
   processEnemy(EnemyDecision),
   (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> printBattle, pickPokemon ; true),
   battleWin, battleLost,
@@ -389,7 +389,7 @@ processBattle(PlayerDecision, EnemyDecision) :-
   battleTick.
 
 processBattle(PlayerDecision, EnemyDecision) :-
-  \+ isEnemyFirst(PlayerDecision, EnemyDecision),
+  \+ isEnemyFirst(PlayerDecision, EnemyDecision), !,
   processPlayer(PlayerDecision),
   (playerBattlePokemon(PId), currHp(PId, Hp), Hp =< 0 -> printBattle, pickPokemon ; true),
   battleWin, battleLost,
@@ -631,7 +631,11 @@ setParty(IdxParty, IdxBag) :-
 showParty :-
   write('Pokemon yang ada di party saat ini:'), nl,
   forall(between(0, 3, IdxParty), (
-      partyDeck(IdxParty, PokemonId) -> (idToString(PokemonId, String), Number is IdxParty+1, format('%d. %s~n', [Number, String]));
+      partyDeck(IdxParty, PokemonId) -> (
+        idToString(PokemonId, String), Number is IdxParty+1, 
+        levelOfId(PokemonId, Level), currHp(PokemonId, Hp), hp(PokemonId, MaxHp),
+        format('%d. %s (Level: %d, HP: %d/%d)~n', [Number, String, Level, Hp, MaxHp])
+      );
       (Number is IdxParty+1, format('%d.~n', [Number]))
     )
   ).
