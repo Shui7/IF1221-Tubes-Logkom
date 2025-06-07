@@ -7,7 +7,8 @@
 * [Cara Menggunakan Program](#cara-menggunakan-program)
 * [Compile Program](#compile-program)
 * [Setup Program](#setup-program)
-* [Commands]((#commands)
+* [Commands](#commands)
+  
 ## Deskripsi
 Permainan Pokémon ini merupakan rangkaian implementasi aturan dan logika berbasis text-based adventure yang dibuat dengan menggunakan bahasa pemrograman Prolog untuk memenuhi Tugas Besar IF1221 Logika Komputasional.
 Dalam permainan ini, pemain akan berperan sebagai seorang trainer Pokémon yang menjelajahi peta untuk menangkap Pokémon liar, bertarung dengan Pokémon liar, dan menyusun strategi dengan logika. Semua mekanisme permainan — mulai dari pergerakan, pertempuran, hingga evolusi Pokémon — dikembangkan menggunakan fakta dan aturan dari Prolog. 
