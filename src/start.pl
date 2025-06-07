@@ -18,6 +18,7 @@ starterPokemonCount(2).
 
 :- dynamic(playerActivePokemon/1).
 :- dynamic(hasStarted/0).
+:- dynamic(playerName/1).
 
 % Id player : 101
 playerActivePokemon(101).
@@ -32,8 +33,11 @@ start_game :-
     assertz(isInBattle(0)),
     assertz(pokecoins(0)),
     retractall(pokecenterUsage(_)), assertz(pokecenterUsage(0)),
-    write('debug: game started ! '), nl,
-    write('pokemon, wow!'), nl,
+    write('Selamat datang di dunia Pokemon!'), nl,
+    write('Silakan masukkan nama Anda: '), nl,
+    readStringValidation(Name),
+    assertz(playerName(Name)),
+    format('Selamat datang, %s!', [Name]), nl,
     starterPokemonCount(StarterCount),
     forall(between(1,StarterCount, Counter), selectStarterPokemon(Counter)),
     forall(pokemonEntity(Id, _), 
