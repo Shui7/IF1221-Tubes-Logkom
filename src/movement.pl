@@ -27,7 +27,15 @@ moveTick(Msg, WithHeal) :-
         interact
     ).
 
+moveFail :-    
+    ( isInBattle(1) ->
+        write('Tidak bisa bergerak saat sedang dalam battle!'), nl, !, fail
+    ;
+        write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail
+    ).
+
 moveUp :- 
+    isInBattle(0),
     playerPosition(X, Y), 
     NewPos is Y - 1,
     mapSize(_), NewPos > 0, !,
@@ -35,9 +43,10 @@ moveUp :-
     moveTick('Bergerak ke atas', true).
 moveUp :-
     write('Gagal bergerak ke atas!'), nl,
-    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+    moveFail.
 
 moveRight :- 
+    isInBattle(0),
     playerPosition(X, Y), 
     NewPos is X + 1,
     mapSize(Size), NewPos =< Size, !,
@@ -45,9 +54,10 @@ moveRight :-
     moveTick('Bergerak ke kanan', true).
 moveRight :-
     write('Gagal bergerak ke kanan!'), nl,
-    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+    moveFail.
 
 moveLeft :- 
+    isInBattle(0),
     playerPosition(X, Y), 
     NewPos is X - 1,
     mapSize(_), NewPos > 0, !,  
@@ -55,9 +65,10 @@ moveLeft :-
     moveTick('Bergerak ke kiri', true).
 moveLeft :-
     write('Gagal bergerak ke kiri!'), nl,
-    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+    moveFail.
 
 moveDown :-         
+    isInBattle(0),
     playerPosition(X, Y),
     NewPos is Y + 1,
     mapSize(Size), NewPos =< Size, !,
@@ -65,4 +76,4 @@ moveDown :-
     moveTick('Bergerak ke bawah', true).
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
-    write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
+    moveFail.
