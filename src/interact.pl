@@ -5,6 +5,16 @@ catchRateValue(epic,25).
 catchRateValue(legendary,280).
 
 :- dynamic(pokecenterUsage/1). % pokecenterUsage(Count)
+:- dynamic(pokecoins/1). % pokecoins(Count)
+
+shopItemPrice(-1, 10).
+shopItemPrice(-2, 20).
+shopItemPrice(-3, 50).
+shopItemPrice(-4, 100).
+shopItemName(-1, 'Pokeball').
+shopItemName(-2, 'Potion').
+shopItemName(-3, 'Super Potion').
+shopItemName(-4, 'Hyper Potion').
 
 interact :-
     playerPosition(X, Y),
@@ -17,7 +27,10 @@ interact :-
         showMap,
         read(Choice),
         interactChoice(Choice, PkmId, Species)
-    ;   write('Tidak ada pokemon di sini.'), nl
+    ;   pokecenterPosition(X, Y)
+    ->  shop        
+    ;   write('Tidak ada pokemon di sini.'), nl, 
+        showMap
     ).
 
 /* Battle */
@@ -120,4 +133,42 @@ heal :-
         ;   write('Pokecenter sudah digunakan 2 kali! Tidak bisa digunakan lagi.'), nl
         )
     ;   write('Kamu tidak berada di Pokecenter!'), nl
+    ).
+
+shop :-
+    isInBattle(0),
+    playerPosition(X, Y),
+    (   pokecenterPosition(X, Y)
+    ->  write('Selamat datang di Pokecenter! Kami menjual:'), nl,
+        findall(ItemId, shopItemPrice(ItemId, Price), Items),
+        forall(nth1(Index, Items, ItemId),
+            (   shopItemName(ItemId, ItemName),
+                shopItemPrice(ItemId, Price),
+                format('%d. %s (%d P)', [Index, ItemName, Price]), nl
+            )),
+        pokecoins(Coins),
+        format('Koin kamu: %d', [Coins]), nl,
+        write('Silakan beli item dengan menggunakan aturan `buy`.'), nl,
+        write('Contoh: `buy(1)` untuk membeli Pokeball.'), nl
+    ;   write('Kamu tidak berada di Pokecenter!'), nl
+    ).
+
+buy(Choice) :-
+    isInBattle(0), playerPosition(X, Y), pokecenterPosition(X, Y),
+    findall(ItemId, shopItemPrice(ItemId, Price), Items),
+    nth1(Choice, Items, ItemId),
+    shopItemName(ItemId, ItemName), shopItemPrice(ItemId, Price),
+    pokecoins(Coins),
+    (   Coins >= Price
+    ->  itemsInBag(_, Count), bagSize(BagSize),
+        (   Count < BagSize
+        ->  insertItem(ItemId),            
+            retract(pokecoins(Coins)),
+            NewCoins is Coins - Price,
+            assertz(pokecoins(NewCoins)),
+            format('Kamu membeli %s seharga %d koin.', [ItemName, Price]), nl,
+            format('Koin kamu sekarang: %d', [NewCoins]), nl
+        ;   format('Tas penuh! Tidak dapat membeli %s!', [ItemName]), nl
+    ;   format('Koin tidak cukup untuk membeli %s!', [ItemName]), nl
+        )
     ).

@@ -196,6 +196,16 @@ gainExp(Id1, ExpDiff) :-
     write('Stat meningkat: HP +2, ATK +1, DEF +1'), nl
   ; true ).
 
+gainCoins(Id) :-
+  pokemonEntity(Id, P),
+  rarity(P, Rarity),
+  baseExpGivenRarity(Rarity, BaseExp),
+  levelOfId(Id, Level),
+  Coins is BaseExp * 2 * Level,
+  pokecoins(CoinsOld), CoinsNew is CoinsOld + Coins,
+  retract(pokecoins(CoinsOld)), assertz(pokecoins(CoinsNew)),
+  format('Kamu mendapatkan %d koin! Koin kamu sekarang: %d\n', [Coins, CoinsNew]).
+
 hp(Id, HP) :-
   pokemonEntity(Id, P),
   levelOfId(Id, Level),
@@ -510,7 +520,8 @@ battleWin :-
   format('%s sekarang ditangkap.', [Name]), nl,
   capturePokemon(EId, EPokemon),
   randomNumber(99, Number),
-  itemDrop(Number),
+  itemDrop(Number),  
+  gainCoins(EId),
   battleExit.
 battleWin :- !.
 

@@ -119,12 +119,12 @@ usePotion(IdxBag) :- % Ketika IdxBag tidak valid
     (IdxBag < 0; IdxBag > LastOption),
     write('IdxBag tidak valid'), nl, !.
 usePotion(IdxBag) :- % Ketika item yang dipilih tidak valid
-    itemsInBag(Bag, ItemCount),
+    itemsInBag(Bag, _ItemCount),
     nth0(IdxBag, Bag, ItemId),
     (ItemId < -4; ItemId > -2),
     write('Item bukan merupakan potion'), nl, !.
 usePotion(IdxBag) :- % Ketika item berupa potion
-    itemsInBag(Bag, ItemCount),
+    itemsInBag(Bag, _ItemCount),
     nth0(IdxBag, Bag, ItemId),
     idToString(ItemId, ItemString),
     format('Pilih pokemon yang ingin diberi ~w.~n', [ItemString]),
@@ -155,18 +155,18 @@ usePotion(IdxBag) :- % Ketika item berupa potion
 
 itemDrop(Number):-
     Number < 75, !.
-itemDrop(Number):-
-    itemsInBag(Bag, ItemCount),
+itemDrop(_Number):-
+    itemsInBag(_Bag, ItemCount),
     bagSize(BagSize),
     ItemCount >= BagSize,
     !.
-itemDrop(Number):-
+itemDrop(_Number):-
     randomNumber(99, Random),
     (
         (Random < 50) -> ItemToInsert is -1;
-        (Random >= 50; Random < 80) -> ItemToInsert is -2;
-        (Random >= 80; Random < 95) -> ItemToInsert is -3;
-        (Random >= 95; Random < 100) -> ItemToInsert is -4
+        (Random >= 50, Random < 80) -> ItemToInsert is -2;
+        (Random >= 80, Random < 95) -> ItemToInsert is -3;
+        (Random >= 95, Random < 100) -> ItemToInsert is -4
     ),
     insertItem(ItemToInsert),
     idToString(ItemToInsert, ItemString),

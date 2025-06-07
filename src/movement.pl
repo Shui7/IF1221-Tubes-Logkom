@@ -38,7 +38,7 @@ moveUp :-
     isInBattle(0),
     playerPosition(X, Y), 
     NewPos is Y - 1,
-    mapSize(_), NewPos > 0, !,
+    mapSize(_), NewPos > 0, !,    
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
     moveTick('Bergerak ke atas', true).
 moveUp :-
@@ -49,7 +49,7 @@ moveRight :-
     isInBattle(0),
     playerPosition(X, Y), 
     NewPos is X + 1,
-    mapSize(Size), NewPos =< Size, !,
+    mapSize(Size), NewPos =< Size, !,    
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
     moveTick('Bergerak ke kanan', true).
 moveRight :-
@@ -60,7 +60,7 @@ moveLeft :-
     isInBattle(0),
     playerPosition(X, Y), 
     NewPos is X - 1,
-    mapSize(_), NewPos > 0, !,  
+    mapSize(_), NewPos > 0, !,      
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
     moveTick('Bergerak ke kiri', true).
 moveLeft :-
@@ -71,7 +71,7 @@ moveDown :-
     isInBattle(0),
     playerPosition(X, Y),
     NewPos is Y + 1,
-    mapSize(Size), NewPos =< Size, !,
+    mapSize(Size), NewPos =< Size, !,    
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
     moveTick('Bergerak ke bawah', true).
 moveDown :-

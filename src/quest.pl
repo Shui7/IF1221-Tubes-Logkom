@@ -183,7 +183,8 @@ questTick :-
                     Type2 = none 
                     ->  format(Format, [Goal]), write('!'), nl
                     ;   format(Format, [Type2, Goal]), write('!'), nl
-                )
+                ),
+                giveQuestReward
             ; true
         )
     ).

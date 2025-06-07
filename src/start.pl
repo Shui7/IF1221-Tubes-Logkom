@@ -25,6 +25,7 @@ start_game :-
     makeBag,
     resetStats,
     assertz(isInBattle(0)),
+    assertz(pokecoins(0)),
     retractall(pokecenterUsage(_)), assertz(pokecenterUsage(0)),
     write('debug: game started ! '), nl,
     write('pokemon, wow!'), nl,
