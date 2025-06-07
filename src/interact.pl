@@ -24,13 +24,13 @@ interact :-
         write('1. Bertarung'), nl,
         write('2. Tangkap'), nl,
         write('3. Kabur (noob)'), nl,
-        showMap,
+        renderMap,
         read(Choice),
         interactChoice(Choice, PkmId, Species)
     ;   pokecenterPosition(X, Y)
     ->  shop        
     ;   write('Tidak ada pokemon di sini.'), nl, 
-        showMap
+        renderMap
     ).
 
 /* Battle */

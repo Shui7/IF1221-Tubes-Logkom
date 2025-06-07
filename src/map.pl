@@ -119,6 +119,11 @@ isPokemonEncountered :- % Tidak bertemu dengan pokemon saat memasuki semak-semak
 isPokemonEncountered :- !. % Tidak bertemu dengan pokemon di tile kosong
 
 showMap :-
+    moveCount(MoveCount),
+    format('Move left: %d', [MoveCount]), nl,
+    renderMap.
+
+renderMap :-
     mapSize(Size),    
     write('   '),
     forall(between(1, Size, X), (format(' %2d ', [X]))),
