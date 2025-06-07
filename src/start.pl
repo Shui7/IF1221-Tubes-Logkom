@@ -1,13 +1,15 @@
-# :- include('fact.pl').
-# :- include('skills.pl').
-# :- include('map.pl').
-# :- include('battle.pl').
-# :- include('util.pl').
+:- include('fact.pl').
+:- include('skills.pl').
+:- include('map.pl').
+:- include('battle.pl').
+:- include('util.pl').
 :- include('inventory.pl').
 :- include('interact.pl').
 :- include('help.pl').
 :- include('movement.pl').
 :- include('io.pl').
+:- include('quest.pl').
+:- include('ascii.pl').
 /* FACTS */
 
 starterPokemonCount(2).
@@ -21,6 +23,7 @@ playerActivePokemon(101).
 start_game :-
     initializeMap,
     makeBag,
+    resetStats,
     write('debug: game started ! '), nl,
     write('pokemon, wow!'), nl,
     starterPokemonCount(StarterCount),

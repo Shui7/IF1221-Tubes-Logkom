@@ -1,10 +1,3 @@
-% :- include('fact.pl').
-% :- include('inventory.pl').
-% :- include('map.pl').
-% :- include('battle.pl').
-% :- include('util.pl').
-% :- include('skills.pl').
-
 /* Deklarasi Fakta */
 catchRateValue(common,40).
 catchRateValue(rare,30).
@@ -95,7 +88,14 @@ capturePokemon(PkmId, Species) :-
     ;   (   hasFreePokeball
         ->  (pokemonOnMap(PkmId, _, _, Species) -> retract(pokemonOnMap(PkmId, _, _, Species)) ; true),
             usePokeball, addPokemontoBag(PkmId),
-            write('Pokemon '), write(Name), write(' berhasil ditangkap!'), nl
+            rarity(Species, Rarity), type(Species, Type),
+            stat(catchSuccess, none, CurrentCatch), NewCatch is CurrentCatch + 1,
+            retract(stat(catchSuccess, none, CurrentCatch)), assertz(stat(catchSuccess, none, NewCatch)),
+            stat(catchSuccessRarity, Rarity, CurrentRarity), NewRarity is CurrentRarity + 1,
+            retract(stat(catchSuccessRarity, Rarity, CurrentRarity)), assertz(stat(catchSuccessRarity, Rarity, NewRarity)),
+            stat(catchSuccessType, Type, CurrentType), NewType is CurrentType + 1,
+            retract(stat(catchSuccessType, Type, CurrentType)), assertz(stat(catchSuccessType, Type, NewType)),
+            write('Pokemon '), write(Name), write(' berhasil ditangkap!'), nl, questTick
         ;   write('Tidak ada pokeball! Tidak dapat menangkap '), write(Name), nl
         )
     ).

@@ -24,6 +24,11 @@ writeListMember(List, Idx, MinChar) :-
     ;   true
   ).
 
+randomMember(List, Member) :-
+  length(List, Length),  
+  random(0, Length, Index),
+  nth0(Index, List, Member).
+
 /* List Utils (counting from head to tail with 0 based counter) */
 % getAt([H|T], 0, Result):-
 %   Result = H,

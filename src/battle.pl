@@ -1,9 +1,3 @@
-:- include('fact.pl').
-:- include('skills.pl').
-:- include('util.pl').
-:- include('map.pl').
-:- include('ascii.pl').
-
 :- dynamic(partyDeck/2). % partyDeck(deckIdx, pokemonId), deckIdx = 0..3
 
 :- dynamic(enemyBattlePokemon/1). % enemyBattlePokemon(Id)
@@ -95,21 +89,26 @@ printBattle :-
   I7 is 30 - (32 - PlayerLength), writeListMember(PlayerPrint, I7, 100), printRepeat(33, ' '), format('/                                                                 |', []), nl,
   I8 is 31 - (32 - PlayerLength), writeListMember(PlayerPrint, I8, 100), printRepeat(32, ' '), format('|==================================================================|', []), nl.
 
-modifierType(S1, P2, OldDamage, NewDamage) :-
+modifierType(_, S1, P2, OldDamage, NewDamage) :-
   skillType(S1, T1),
   type(P2, T2),
   \+ superEfektif(T1, T2),
   \+ tidakEfektif(T1, T2), !,
   NewDamage is OldDamage.
 
-modifierType(S1, P2, OldDamage, NewDamage) :-
+modifierType(Id1, S1, P2, OldDamage, NewDamage) :-
   skillType(S1, T1),
   type(P2, T2),
   superEfektif(T1, T2),
   \+ tidakEfektif(T1, T2), !,
+  playerBattlePokemon(PId), 
+  ( PId == Id1 -> 
+    stat(superEfektif, none, OldCount), NewCount is OldCount + 1,
+    retract(stat(superEfektif, none, OldCount)), assertz(stat(superEfektif, none, NewCount))
+  ; true),  
   NewDamage is OldDamage  + (OldDamage // 2).
 
-modifierType(S1, P2, OldDamage, NewDamage) :-
+modifierType(_, S1, P2, OldDamage, NewDamage) :-
   skillType(S1, T1),
   type(P2, T2),
   \+ superEfektif(T1, T2),
@@ -123,7 +122,7 @@ calcAppliedDamage(Id1, S1, Id2, Damage) :-
   skillPower(S1, Power), atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
   Damage1 is Power * Atk * 5 // Def2,
-  modifierType(S1, P2, Damage1, Damage).
+  modifierType(Id1, S1, P2, Damage1, Damage).
 
 /* Skill attack, attacker has bubble effect */
 calcAppliedDamage(Id1, S1, Id2, Damage) :-
@@ -132,7 +131,7 @@ calcAppliedDamage(Id1, S1, Id2, Damage) :-
   skillPower(S1, Power), atk(Id1, Atk), def(Id2, Def),
   ( defendEffect(Id2, DefPerc, _) -> Def2 is Def * (100 + DefPerc) // 100 ; Def2 is Def ),
   Damage1 is Power * (Atk - 5) * 5 // Def2,
-  modifierType(S1, P2, Damage1, Damage).
+  modifierType(Id1, S1, P2, Damage1, Damage).
 
 /* Standard attack */
 calcAppliedDamage(Id1, Id2, Damage) :-
@@ -188,6 +187,8 @@ gainExp(Id1, Id2) :-
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name), levelOfId(Id1, NewLevel),
   format('%s mendapatkan %d experience!', [Name, ExpDiff]), nl,
   ( OldLevel < NewLevel -> 
+    stat(levelUp, none, OldCount), NewCount is OldCount + 1,
+    retract(stat(levelUp, none, OldCount)), assertz(stat(levelUp, none, NewCount)),
     format('Level up! %s naik ke level %d!', [Name, NewLevel]), nl,
     write('Stat meningkat: HP +2, ATK +1, DEF +1'), nl
   ; true ).
@@ -266,6 +267,15 @@ changeHp(Id, Difference) :-
   retract(currHp(Id, OldHp)), assertz(currHp(Id, NewHp)),
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name), hp(Id, MaxHp),
   Difference1 is NewHp - OldHp,
+  enemyBattlePokemon(EId), playerBattlePokemon(PId),
+  (EId == Id -> (
+    stat(damageDealt, none, OldDamage), NewDamage is OldDamage + abs(Difference1),
+    retract(stat(damageDealt, none, OldDamage)), assertz(stat(damageDealt, none, NewDamage))
+  ) ; true),
+  (PId == Id -> (
+    stat(damageTaken, none, OldDamage), NewDamage is OldDamage + abs(Difference1),
+    retract(stat(damageTaken, none, OldDamage)), assertz(stat(damageTaken, none, NewDamage))
+  ) ; true),
   format('HP %s %d/%d (%d)\n', [Name, NewHp, MaxHp, Difference1]).
 changeHp(_, _) :- !.
 
@@ -278,7 +288,7 @@ applySkillEffect(Id1, _, rest) :- !,
   changeHp(Id1, HP * 40 // 100),
   pokemonEntity(Id1, Pokemon), pokemonName(Pokemon, Name),
   retractall(sleepEffect(Id1, _)), assertz(sleepEffect(Id1, 2)),
-  format('%s pulih 40% HP dan tertidur selama 1 turn.\n', [Name]).
+  format('%s pulih 40%% HP dan tertidur selama 1 turn.\n', [Name]).
 
 applySkillEffect(_, Id2, Skill) :-
   skillHasEffect(Skill),
@@ -480,7 +490,8 @@ battleExit :-
   retractall(hpLossEffect(_, _, _)),  
   retractall(failAttackEffect(_, _, _)),
   retractall(defendEffect(_, _, _)),
-  retractall(bubbleEffect(_)).
+  retractall(bubbleEffect(_)),
+  questTick.
 
 battleWin :-
   enemyBattlePokemon(EId), pokemonEntity(EId, EPokemon), pokemonName(EPokemon, Name),
@@ -488,6 +499,10 @@ battleWin :-
   printBattle,
   write('Kamu memenangkan pertarungan!\n'),  
   forall(partyDeck(_, Id), gainExp(Id, EId)),
+  stat(battleWin, none, OldCount), NewCount is OldCount + 1,
+  retract(stat(battleWin, none, OldCount)), assertz(stat(battleWin, none, NewCount)),
+  stat(winStreak, none, OldStreak), NewStreak is OldStreak + 1,
+  retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
   format('%s sekarang ditangkap.', [Name]), nl,
   capturePokemon(EId, EPokemon),
   battleExit.
@@ -497,6 +512,8 @@ battleLost :-
   forall(partyDeck(_, PId), (currHp(PId, HP), HP =< 0)), !,
   printBattle,
   write('Semua Pokemon sudah tidak bisa bertarung!\n'),
+  stat(winStreak, none, OldStreak), NewStreak is 0,
+  retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
   battleExit.
 battleLost :- !.
 

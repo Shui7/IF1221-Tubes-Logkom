@@ -1,10 +1,8 @@
-% :- include('map.pl').
-% :- include('interact.pl').
-:- include('battle.pl').
-
 moveTick(Msg) :-
     moveCount(Count), Count > 0,
     retractall(moveCount(_)), NewCount is Count - 1, assertz(moveCount(NewCount)),
+    questTick,
+    generateQuestChance,
     ( NewCount =:= 0 -> 
         write('Mewtwo muncul di depanmu! Bersiaplah untuk bertarung!'), nl,
         idCounter(ID),
