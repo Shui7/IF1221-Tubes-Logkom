@@ -179,8 +179,11 @@ levelOfId(Id, Level) :-
   expOfId(Id, Exp), pokemonEntity(Id, Pokemon),
   level(Exp, Pokemon, Level).
 
-gainExp(Id1, Id2) :-
-  expGained(Id2, ExpDiff), expOfId(Id1, OldExp),
+gainExpFromEnemy(Id1, Id2) :-
+  expGained(Id2, ExpDiff), gainExp(Id1, ExpDiff).
+
+gainExp(Id1, ExpDiff) :-
+  expOfId(Id1, OldExp),
   NewExp is OldExp + ExpDiff,
   levelOfId(Id1, OldLevel),
   retract(expOfId(Id1, OldExp)), assertz(expOfId(Id1, NewExp)),
@@ -266,13 +269,12 @@ changeHp(Id, Difference) :-
   NewHp \= OldHp, !,
   retract(currHp(Id, OldHp)), assertz(currHp(Id, NewHp)),
   pokemonEntity(Id, Pokemon), pokemonName(Pokemon, Name), hp(Id, MaxHp),
-  Difference1 is NewHp - OldHp,
-  enemyBattlePokemon(EId), playerBattlePokemon(PId),
-  (EId == Id -> (
+  Difference1 is NewHp - OldHp,  
+  (enemyBattlePokemon(EId), EId == Id -> (
     stat(damageDealt, none, OldDamage), NewDamage is OldDamage + abs(Difference1),
     retract(stat(damageDealt, none, OldDamage)), assertz(stat(damageDealt, none, NewDamage))
   ) ; true),
-  (PId == Id -> (
+  (playerBattlePokemon(PId), PId == Id -> (
     stat(damageTaken, none, OldDamage), NewDamage is OldDamage + abs(Difference1),
     retract(stat(damageTaken, none, OldDamage)), assertz(stat(damageTaken, none, NewDamage))
   ) ; true),
@@ -498,7 +500,7 @@ battleWin :-
   currHp(EId, HP), HP =< 0, !,  
   printBattle,
   write('Kamu memenangkan pertarungan!\n'),  
-  forall(partyDeck(_, Id), gainExp(Id, EId)),
+  forall(partyDeck(_, Id), gainExpFromEnemy(Id, EId)),
   stat(battleWin, none, OldCount), NewCount is OldCount + 1,
   retract(stat(battleWin, none, OldCount)), assertz(stat(battleWin, none, NewCount)),
   stat(winStreak, none, OldStreak), NewStreak is OldStreak + 1,

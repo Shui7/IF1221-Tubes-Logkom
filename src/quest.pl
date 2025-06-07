@@ -187,3 +187,32 @@ questTick :-
             ; true
         )
     ).
+
+giveQuestReward :- random(1, 4, RewardType), giveQuestReward(RewardType).
+giveQuestReward(1) :-
+    forall(partyDeck(_, PId), 
+        (
+            expOfId(PId, Exp),
+            level(Exp, Species, Level), NewLevel is Level + 1,
+            level(NewExp, Species, NewLevel), ExpDiff is NewExp - Exp,
+            gainExp(PId, ExpDiff)
+        )
+    ),
+    write('Semua Pokemon di party mendapatkan EXP!'), nl.
+giveQuestReward(2) :-
+    forall(partyDeck(_, PId), 
+        (
+            hp(PId, MaxHP),
+            HpChange is (MaxHP * 20 // 100),
+            changeHp(PId, HpChange)
+        )
+    ),
+    write('Semua Pokemon di party mendapatkan penyembuhan HP sebesar 20% dari total max HP masing-masing.'), nl.
+giveQuestReward(3) :-
+    itemsInBag(_, Count),
+    bagSize(BagSize),
+    (Count < BagSize 
+        ->  insertItem(-1),
+            write('Kamu mendapatkan Pokeball gratis!'), nl
+        ;   write('Tas penuh! Tidak dapat memberikan Pokeball gratis.'), nl
+    ).
