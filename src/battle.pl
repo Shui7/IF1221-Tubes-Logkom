@@ -493,6 +493,8 @@ battleExit :-
   retractall(failAttackEffect(_, _, _)),
   retractall(defendEffect(_, _, _)),
   retractall(bubbleEffect(_)),
+  stat(battleCount, none, OldCount), NewCount is OldCount + 1,
+  retract(stat(battleCount, none, OldCount)), assertz(stat(battleCount, none, NewCount)),
   questTick.
 
 battleWin :-

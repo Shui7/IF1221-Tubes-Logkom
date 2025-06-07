@@ -37,8 +37,8 @@ resetStats :-
     ),    
     assertz(questIdCounter(0)).
 
-questFormat(damageDealt, 'Serang musuh dengan memberikan damage %d').
-questFormat(damageTaken, 'Diserang musuh dengan menerima damage %d').
+questFormat(damageDealt, 'Serang musuh dengan memberikan damage sebanyak %d').
+questFormat(damageTaken, 'Diserang musuh dengan menerima damage sebanyak %d').
 questFormat(superEffective, 'Serang musuh dengan memberikan super effective damage %d kali').
 questFormat(winStreak, 'Menang bertarung dengan streak %d kali').
 questFormat(battleWin, 'Menang bertarung %d kali').
@@ -52,7 +52,7 @@ printQuest(ID) :-
     currentQuests(ID, Type1, Type2, Start, Goal),
     Type2 = none, !,
     stat(Type1, none, Current), RelativeGoal is Goal - Start, RelativeCurrent is Current - Start,
-    questFormat(damageDealt, Format), format(Format, [RelativeGoal]),
+    questFormat(Type1, Format), format(Format, [RelativeGoal]),
     format('. Saat ini: %d/%d', [RelativeCurrent, RelativeGoal]).
 printQuest(ID) :-
     currentQuests(ID, Type1, Type2, Start, Goal),
