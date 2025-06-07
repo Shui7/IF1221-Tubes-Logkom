@@ -10,7 +10,6 @@
 
 :- dynamic(moveCount/1). % moveCount(Count)
 
-
 mapSize(8).
 mapGrassSize(32).
 numberOfPokemon(common, 10).
@@ -137,10 +136,11 @@ showMap :-
                     write(' ')
                 )
             ),
-            write('|'), nl
+            write('|'), nl,
+            write('   '),
+            forall(between(1, Size, _), write('+---')), write('+'), nl
         )
-    ),
-    forall(between(1,Size, _), write('+---')), write('+'), nl.
+    ).
 
 initializeMap :-    
     retractall(playerPosition(_, _)),
