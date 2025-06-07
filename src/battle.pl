@@ -509,7 +509,7 @@ battleWin :-
   retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
   format('%s sekarang ditangkap.', [Name]), nl,
   capturePokemon(EId, EPokemon),
-  battleExit.
+  battleExit, !.
 battleWin :- !.
 
 battleLost :-
@@ -518,7 +518,7 @@ battleLost :-
   write('Semua Pokemon sudah tidak bisa bertarung!\n'),
   stat(winStreak, none, OldStreak), NewStreak is 0,
   retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
-  battleExit.
+  battleExit, !.
 battleLost :- !.
 
 battleTick :-
@@ -557,7 +557,7 @@ battleTick :-
   % decrement skill cooldown
   forall(skillCooldown(Id, Skill, TurnsLeft),
     (retract(skillCooldown(Id, Skill, TurnsLeft)),
-    (TurnsLeft > 1 -> assertz(skillCooldown(Id, Skill, TurnsLeft - 1)) ; true))).
+    (TurnsLeft > 1 -> assertz(skillCooldown(Id, Skill, TurnsLeft - 1)) ; true))), !.
 battleTick :- isInBattle(0), !.
 
 pickPokemon :-  

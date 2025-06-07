@@ -1,5 +1,6 @@
 :- dynamic(playerPosition/2). % playerPosition(X, Y)
 :- dynamic(grassPosition/2). % grassPosition(X, Y)
+:- dynamic(pokecenterPosition/2). % pokecenterPosition(X, Y)
 
 :- dynamic(idCounter/1). % idCounter(ID)
 
@@ -8,6 +9,7 @@
 :- dynamic(expOfId/2). % expOfId(ID, Exp)
 
 :- dynamic(moveCount/1). % moveCount(Count)
+
 
 mapSize(8).
 mapGrassSize(32).
@@ -30,6 +32,7 @@ randomPosition(X, Y) :-
 isOccupied(X,Y) :- 
     grassPosition(X,Y);
     playerPosition(X,Y);
+    pokecenterPosition(X,Y);
     pokemonOnMap(_,X,Y,_).
 
 calcId(ID) :-
@@ -85,6 +88,13 @@ spawnPokemon(Rarity, Quantity) :-
     Remaining is Quantity - 1,
     spawnPokemon(Rarity, Remaining).
 
+spawnPokecenter :-
+    repeat,
+    randomPosition(X, Y),
+    \+ isOccupied(X, Y),
+    \+ grassPosition(X, Y),
+    assertz(pokecenterPosition(X, Y)), !.
+
 isPokemonEncountered :- % Bertemu dengan pokemon yang berada di tile kosong
     playerPosition(X, Y), \+ grassPosition(X, Y),      
     pokemonOnMap(_, X, Y, Species), rarity(Species, Rarity),
@@ -121,6 +131,7 @@ showMap :-
                         playerPosition(X, Y) -> write('P');
                         (pokemonOnMap(_,X,Y,Species), rarity(Species,common), \+ grassPosition(X,Y)) -> write('C');
                         grassPosition(X,Y) -> write('#');
+                        pokecenterPosition(X,Y) -> write('H');
                         write(' ')
                     ),
                     write(' ')
@@ -141,6 +152,7 @@ initializeMap :-
     assertz(idCounter(0)),
     assertz(moveCount(20)),
     spawnGrass(32),
+    spawnPokecenter,
     spawnPlayer,
     spawnPokemon(common, 10),
     spawnPokemon(rare, 5),

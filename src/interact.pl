@@ -4,6 +4,8 @@ catchRateValue(rare,30).
 catchRateValue(epic,25).
 catchRateValue(legendary,280).
 
+:- dynamic(pokecenterUsage/1). % pokecenterUsage(Count)
+
 interact :-
     playerPosition(X, Y),
     (   pokemonOnMap(PkmId, X, Y, Species)
@@ -98,4 +100,24 @@ capturePokemon(PkmId, Species) :-
             write('Pokemon '), write(Name), write(' berhasil ditangkap!'), nl, questTick
         ;   write('Tidak ada pokeball! Tidak dapat menangkap '), write(Name), nl
         )
+    ).
+
+heal :-
+    isInBattle(0),
+    playerPosition(X, Y),
+    pokecenterUsage(Count),
+    (   pokecenterPosition(X, Y)
+    ->  (Count < 2
+        ->  forall(partyDeck(_, PId),
+                (
+                    hp(PId, MaxHp),
+                    changeHp(PId, MaxHp)
+                )),
+            NewCount is Count + 1,
+            retract(pokecenterUsage(Count)),
+            assertz(pokecenterUsage(NewCount)),
+            moveTick('Seluruh Pokemon dalam deck telah dipulihkan!', false)
+        ;   write('Pokecenter sudah digunakan 2 kali! Tidak bisa digunakan lagi.'), nl
+        )
+    ;   write('Kamu tidak berada di Pokecenter!'), nl
     ).

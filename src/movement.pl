@@ -1,4 +1,4 @@
-moveTick(Msg) :-
+moveTick(Msg, WithHeal) :-
     moveCount(Count), Count > 0,
     retractall(moveCount(_)), NewCount is Count - 1, assertz(moveCount(NewCount)),
     questTick,
@@ -14,14 +14,16 @@ moveTick(Msg) :-
         enterBattle
     ;   write(Msg), nl,
         format('Move left: %d', [NewCount]), nl,
-        forall(partyDeck(_, PId), 
+        ( WithHeal == true ->
+            forall(partyDeck(_, PId), 
             (
                 hp(PId, MaxHP),
                 HpChange is (MaxHP * 20 // 100),
                 changeHp(PId, HpChange)
             )
-        ),
-        write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
+            ),
+            write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl
+        ; true ),
         interact
     ).
 
@@ -30,7 +32,7 @@ moveUp :-
     NewPos is Y - 1,
     mapSize(_), NewPos > 0, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    moveTick('Bergerak ke atas').
+    moveTick('Bergerak ke atas', true).
 moveUp :-
     write('Gagal bergerak ke atas!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
@@ -40,7 +42,7 @@ moveRight :-
     NewPos is X + 1,
     mapSize(Size), NewPos =< Size, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    moveTick('Bergerak ke kanan').
+    moveTick('Bergerak ke kanan', true).
 moveRight :-
     write('Gagal bergerak ke kanan!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
@@ -50,7 +52,7 @@ moveLeft :-
     NewPos is X - 1,
     mapSize(_), NewPos > 0, !,  
     retractall(playerPosition(_, _)), assertz(playerPosition(NewPos, Y)),
-    moveTick('Bergerak ke kiri').
+    moveTick('Bergerak ke kiri', true).
 moveLeft :-
     write('Gagal bergerak ke kiri!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
@@ -60,7 +62,7 @@ moveDown :-
     NewPos is Y + 1,
     mapSize(Size), NewPos =< Size, !,
     retractall(playerPosition(_, _)), assertz(playerPosition(X, NewPos)),
-    moveTick('Bergerak ke bawah').
+    moveTick('Bergerak ke bawah', true).
 moveDown :-
     write('Gagal bergerak ke bawah!'), nl,
     write('Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!'), nl, !, fail.
