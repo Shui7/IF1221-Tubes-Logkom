@@ -1,9 +1,9 @@
-:- include('fact.pl').
-:- include('skills.pl').
-:- include('map.pl').
-:- include('battle.pl').
+# :- include('fact.pl').
+# :- include('skills.pl').
+# :- include('map.pl').
+# :- include('battle.pl').
+# :- include('util.pl').
 :- include('inventory.pl').
-:- include('util.pl').
 :- include('interact.pl').
 :- include('help.pl').
 :- include('movement.pl').
