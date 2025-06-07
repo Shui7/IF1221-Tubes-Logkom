@@ -110,17 +110,20 @@ heal :-
     playerPosition(X, Y),
     pokecenterUsage(Count),
     (   pokecenterPosition(X, Y)
-    ->  (Count < 2
-        ->  forall(partyDeck(_, PId),
-                (
-                    hp(PId, MaxHp),
-                    changeHp(PId, MaxHp)
-                )),
+    ->  ( Count < 2
+        ->
+            forall(
+                partyDeck(_,PId),
+                (   hp(PId,MaxHP),
+                    changeHp(PId,MaxHP)
+                )
+            ),
             NewCount is Count + 1,
             retract(pokecenterUsage(Count)),
             assertz(pokecenterUsage(NewCount)),
-            moveTick('Seluruh Pokemon dalam deck telah dipulihkan!', false)
+            moveTick('Seluruh Pokemon dalam deck telah dipulihkan penuh!', false)
         ;   write('Pokecenter sudah digunakan 2 kali! Tidak bisa digunakan lagi.'), nl
         )
     ;   write('Kamu tidak berada di Pokecenter!'), nl
-    ).
+    ),
+    !.

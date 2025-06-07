@@ -29,8 +29,8 @@ start_game :-
     resetStats,
     assertz(isInBattle(0)),
     retractall(pokecenterUsage(_)), assertz(pokecenterUsage(0)),
-    write('debug: game started ! '), nl,
-    write('pokemon, wow!'), nl,
+    write('Welcome to Pokemon! '), nl,
+    write('Pokemon, wow!'), nl,
     starterPokemonCount(StarterCount),
     forall(between(1,StarterCount, Counter), selectStarterPokemon(Counter)),
     forall(pokemonEntity(Id, _), 
@@ -50,7 +50,7 @@ selectStarterPokemon(Urutan) :-
     write('4. Charmeleon'), nl,
     write('5. Wartortle'), nl,
     write('>>> '), readIntValidation(1, 5, Input),
-    ( Input =:= 1 -> NewSpecies = charmander, write('Assigned species: '), write(NewSpecies), nl, flush_output
+    ( Input =:= 1 -> NewSpecies = charmander
     ; Input =:= 2 -> NewSpecies = squirtle
     ; Input =:= 3 -> NewSpecies = pidgey
     ; Input =:= 4 -> NewSpecies = charmeleon
