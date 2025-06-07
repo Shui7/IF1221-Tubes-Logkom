@@ -17,10 +17,13 @@ starterPokemonCount(2).
 /* RULES */
 
 :- dynamic(playerActivePokemon/1).
+:- dynamic(hasStarted/0).
 
 % Id player : 101
 playerActivePokemon(101).
 start_game :-
+    \+ hasStarted, !,
+    assertz(hasStarted),
     ascii(title, judul, PrintArt),    
     forall(member(Line, PrintArt), (write(Line), nl)),
     initializeMap,
