@@ -27,6 +27,7 @@ moveTick(Msg, WithHeal) :-
             )
             ),
             write('HP Pokemon dipulihkan sebanyak 20% dari total max HP masing-masing.'), nl,
+            showMap,
             ( interact -> true ; true )
         ;   true
         )
