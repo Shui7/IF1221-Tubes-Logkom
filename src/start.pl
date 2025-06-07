@@ -21,8 +21,7 @@ starterPokemonCount(2).
 % Id player : 101
 playerActivePokemon(101).
 start_game :-
-    ascii(title, judul, PrintArt),
-    length(PrintArt, TitleLength),
+    ascii(title, judul, PrintArt),    
     forall(member(Line, PrintArt), (write(Line), nl)),
     initializeMap,
     makeBag,
