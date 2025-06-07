@@ -14,10 +14,10 @@ Permainan Pokémon ini merupakan rangkaian implementasi aturan dan logika berbas
 Dalam permainan ini, pemain akan berperan sebagai seorang trainer Pokémon yang menjelajahi peta untuk menangkap Pokémon liar, bertarung dengan Pokémon liar, dan menyusun strategi dengan logika. Semua mekanisme permainan — mulai dari pergerakan, pertempuran, hingga evolusi Pokémon — dikembangkan menggunakan fakta dan aturan dari Prolog. 
 
 ## Anggota Kelompok
-1. 13524003 - Faiq Azzam Nafidz  
-2. 13524013 - Anindya Naufal Pinasthika
-3. 13524095 - Jingglang Galih Rinenggan
-4. 13524139 - Azri Arzaq Pohan
+1. 13524095 - Jingglang Galih Rinenggan
+2. 13524139 - Azri Arzaq Pohan  
+3. 13524003 - Faiq Azzam Nafidz
+3. 13524013 - Anindya Naufal Pinasthika
 
 ## Cara Menggunakan Program
 Gunakan GNU Prolog, untuk menjalankan program.
