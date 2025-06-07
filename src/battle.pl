@@ -593,6 +593,7 @@ enterBattle :-
   printBattle.
 
 setParty(IdxParty, IdxBag) :-
+  isInBattle(0),
   itemsInBag(Bag, ItemCount),
   ( (IdxParty < 0; IdxParty > 3) -> write('IdxParty harus bernilai 0--4'), nl
   ; (IdxBag < 0; IdxBag > ItemCount) -> write('IdxBag tidak sesuai, gunakan showBag. untuk memastikan'), nl
