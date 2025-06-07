@@ -485,6 +485,8 @@ battleWin :-
   forall(partyDeck(_, Id), gainExp(Id, EId)),
   format('%s sekarang ditangkap.', [Name]), nl,
   capturePokemon(EId, EPokemon),
+  randomNumber(99, Number),
+  itemDrop(Number),
   battleExit.
 battleWin :- !.
 

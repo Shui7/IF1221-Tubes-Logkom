@@ -57,7 +57,7 @@ showBag :-
         forall(between(1, Col, ColAt), (
             write(' '),
             (
-                IndexAt is (RowAt - 1) * Col + ColAt,
+                IndexAt is (RowAt - 1) * Col + ColAt - 1,
                 number_atom(IndexAt, IndexString),
                 atom_length(IndexString, NumberLength),
                 IndexLength is NumberLength + 3, % '(', ')', and ' '
@@ -70,7 +70,7 @@ showBag :-
                         )
                     ;
                         (
-                            nth(IndexAt, ListItems, ItemId),
+                            nth0(IndexAt, ListItems, ItemId),
                             idToString(ItemId, String),
                             write(String),
                             atom_length(String, StringLength),
@@ -105,7 +105,7 @@ deleteItemAt(Indeks):-
     retractall(itemsInBag(_,_)),
     assertz(itemsInBag(NewBag, NewItemCount)).
 
-deleteListAt(1, [_H|T], Result):-
+deleteListAt(0, [_H|T], Result):-
     Result = T, !.
 deleteListAt(Indeks, [H|T], Result):-
     Indeks > 1,
@@ -115,22 +115,23 @@ deleteListAt(Indeks, [H|T], Result):-
 
 usePotion(IdxBag) :- % Ketika IdxBag tidak valid
     bagSize(BagSize),
-    (IdxBag < 1; IdxBag > BagSize),
+    LastOption is BagSize - 1,
+    (IdxBag < 0; IdxBag > LastOption),
     write('IdxBag tidak valid'), nl, !.
 usePotion(IdxBag) :- % Ketika item yang dipilih tidak valid
     itemsInBag(Bag, ItemCount),
-    nth(IdxBag, Bag, ItemId),
+    nth0(IdxBag, Bag, ItemId),
     (ItemId < -4; ItemId > -2),
     write('Item bukan merupakan potion'), nl, !.
 usePotion(IdxBag) :- % Ketika item berupa potion
     itemsInBag(Bag, ItemCount),
-    nth(IdxBag, Bag, ItemId),
+    nth0(IdxBag, Bag, ItemId),
     idToString(ItemId, ItemString),
-    format('Pilih pokemon yang ingin diberi ~w~n', [ItemString]),
+    format('Pilih pokemon yang ingin diberi ~w.~n', [ItemString]),
     showParty,
-    write('(5. Cancel)'), nl,
-    readIntValidation(1, 5, Input),
-    IdxParty is Input - 1,
+    write('(-1. Cancel)'), nl,
+    readIntValidation(-1, 3, Input),
+    IdxParty is Input,
     (
         partyDeck(IdxParty, PokemonId) ->
             (
@@ -140,14 +141,35 @@ usePotion(IdxBag) :- % Ketika item berupa potion
                     ItemId =:= -3 -> AddHp is MaxHp * 5 // 10;
                     ItemId =:= -4 -> AddHp is MaxHp
                 ),
+                idToString(PokemonId, PokemonString),
                 format('~w berhasil diberi ~w!~n', [PokemonString, ItemString]),
                 changeHp(PokemonId, AddHp),
-                deleteItemAt(IdxBag),
-                idToString(PokemonId, PokemonString)
+                deleteItemAt(IdxBag)
             );
-        Input =:= 5 -> write('Cancelling...'), nl, !;
+        Input =:= -1 -> write('Canceled.'), nl, !;
         \+ partyDeck(IdxParty, PokemonId) ->
             (
-                format('Tidak ada pokemon di urutan ~d~n', [Input])
+                format('Tidak ada pokemon di urutan ~d.~n', [Input])
             )
     ), !.
+
+itemDrop(Number):-
+    Number < 75, !.
+itemDrop(Number):-
+    itemsInBag(Bag, ItemCount),
+    bagSize(BagSize),
+    ItemCount >= BagSize,
+    !.
+itemDrop(Number):-
+    randomNumber(99, Random),
+    (
+        (Random < 50) -> ItemToInsert is -1;
+        (Random >= 50; Random < 80) -> ItemToInsert is -2;
+        (Random >= 80; Random < 95) -> ItemToInsert is -3;
+        (Random >= 95; Random < 100) -> ItemToInsert is -4
+    ),
+    insertItem(ItemToInsert),
+    idToString(ItemToInsert, ItemString),
+    format('Item ditemukan: ~w~n', [ItemString]),
+    format('~w telah disimpan ke dalam inventory~n', [ItemString]),
+    !.

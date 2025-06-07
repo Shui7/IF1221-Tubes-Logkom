@@ -1,5 +1,5 @@
 readIntValidation(Left, Right, Result):-
-    write('>>> '), read(Input),
+    format('Pilih (~d to ~d): ', [Left, Right]), read(Input),
     (
         (\+ integer(Input); Input < Left; Input > Right) -> write('Wrong Input'), nl, (readIntValidation(Left, Right, Result1), Result is Result1);
         Result is Input
