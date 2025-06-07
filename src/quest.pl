@@ -61,6 +61,17 @@ printQuest(ID) :-
     questFormat(Type1, Format), format(Format, [Type2, RelativeGoal]),
     format('. Saat ini: ~d/~d~n', [RelativeCurrent, RelativeGoal]).
 
+showQuests :-
+    findall(ID, currentQuests(ID, _, _, _, _), QuestIDs),
+    (QuestIDs = [] 
+        ->  write('Tidak ada quest saat ini.'), nl 
+        ;   write('Daftar quest saat ini:'), nl,
+            forall(
+                nth1(Idx, QuestIDs, ID),
+                (write(Idx), write('. '), printQuest(ID), nl)
+            )
+    ).
+
 getNextQuestId(ID) :-
     questIdCounter(ID),
     NextID is ID + 1,
