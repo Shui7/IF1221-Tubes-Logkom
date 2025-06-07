@@ -1,6 +1,14 @@
 # IF1221-Tubes-01
 > Tugas Besar - IF1221 Logika Komputasional 2025
 
+## Daftar Isi
+* [Deskripsi](#deskripsi)
+* [Anggota Kelompok](#anggota-kelompok)
+* [Cara Menggunakan Program](#cara-menggunakan-program)
+* [Compile Program](#compile-program)
+* [Setup Program](#setup-program)
+* [Commands](#commands)
+  
 ## Deskripsi
 Permainan Pokémon ini merupakan rangkaian implementasi aturan dan logika berbasis text-based adventure yang dibuat dengan menggunakan bahasa pemrograman Prolog untuk memenuhi Tugas Besar IF1221 Logika Komputasional.
 Dalam permainan ini, pemain akan berperan sebagai seorang trainer Pokémon yang menjelajahi peta untuk menangkap Pokémon liar, bertarung dengan Pokémon liar, dan menyusun strategi dengan logika. Semua mekanisme permainan — mulai dari pergerakan, pertempuran, hingga evolusi Pokémon — dikembangkan menggunakan fakta dan aturan dari Prolog. 
@@ -8,7 +16,7 @@ Dalam permainan ini, pemain akan berperan sebagai seorang trainer Pokémon yang 
 ## Anggota Kelompok
 1. 13524003 - Faiq Azzam Nafidz  
 2. 13524013 - Anindya Naufal Pinasthika
-3. 13524095 - Jingglang Galih Rinnegan
+3. 13524095 - Jingglang Galih Rinenggan
 4. 13524139 - Azri Arzaq Pohan
 
 ## Cara Menggunakan Program
