@@ -53,13 +53,13 @@ printQuest(ID) :-
     Type2 = none, !,
     stat(Type1, none, Current), RelativeGoal is Goal - Start, RelativeCurrent is Current - Start,
     questFormat(damageDealt, Format), format(Format, [RelativeGoal]),
-    format('. Saat ini: ~d/~d~n', [RelativeCurrent, RelativeGoal]).
+    format('. Saat ini: %d/%d', [RelativeCurrent, RelativeGoal]).
 printQuest(ID) :-
     currentQuests(ID, Type1, Type2, Start, Goal),
     Type2 \= none, !,
     stat(Type1, Type2, Current), RelativeGoal is Goal - Start, RelativeCurrent is Current - Start,
     questFormat(Type1, Format), format(Format, [Type2, RelativeGoal]),
-    format('. Saat ini: ~d/~d~n', [RelativeCurrent, RelativeGoal]).
+    format('. Saat ini: %d/%d', [RelativeCurrent, RelativeGoal]).
 
 showQuests :-
     findall(ID, currentQuests(ID, _, _, _, _), QuestIDs),
