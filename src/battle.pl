@@ -619,8 +619,8 @@ setParty(IdxParty, IdxBag) :-
   isInBattle(0),
   itemsInBag(Bag, ItemCount),
   ( (IdxParty < 0; IdxParty > 3) -> write('IdxParty harus bernilai 0--4'), nl
-  ; (IdxBag < 0; IdxBag > ItemCount) -> write('IdxBag tidak sesuai, gunakan showBag. untuk memastikan'), nl
-  ; nth(IdxBag, Bag, PokemonIdNew),
+  ; (IdxBag < 0; IdxBag >= ItemCount) -> write('IdxBag tidak sesuai, gunakan showBag. untuk memastikan'), nl
+  ; nth0(IdxBag, Bag, PokemonIdNew),
     ( (PokemonIdNew < 1) -> write('Item yang dipilih bukan pokemon, gunakan showBag. untuk memastikan'), nl
     ; ( partyDeck(IdxParty, PokemonIdOld) -> 
         (
@@ -632,7 +632,7 @@ setParty(IdxParty, IdxBag) :-
       ; assertz(partyDeck(IdxParty, PokemonIdNew)),
         idToString(PokemonIdNew, StringNew),
         format('Pemain memasukkan %s ke dalam party.~n', [StringNew])
-      ),
+      ),      
       deleteItemAt(IdxBag),
       showParty
     )
