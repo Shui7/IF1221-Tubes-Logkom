@@ -509,7 +509,9 @@ battleWin :-
   retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
   format('%s sekarang ditangkap.', [Name]), nl,
   capturePokemon(EId, EPokemon),
-  battleExit, !.
+  randomNumber(99, Number),
+  itemDrop(Number),
+  battleExit.
 battleWin :- !.
 
 battleLost :-

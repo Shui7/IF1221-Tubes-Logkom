@@ -46,8 +46,8 @@ selectStarterPokemon(Urutan) :-
     write('3. Pidgey'), nl,
     write('4. Charmeleon'), nl,
     write('5. Wartortle'), nl,
-    write('>>> '), readIntValidation(1, 5, Input),
-    ( Input =:= 1 -> NewSpecies = charmander, write('Assigned species: '), write(NewSpecies), nl, flush_output
+    readIntValidation(1, 5, Input),
+    ( Input =:= 1 -> NewSpecies = charmander
     ; Input =:= 2 -> NewSpecies = squirtle
     ; Input =:= 3 -> NewSpecies = pidgey
     ; Input =:= 4 -> NewSpecies = charmeleon
