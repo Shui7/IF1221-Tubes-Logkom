@@ -44,15 +44,11 @@ selectStarterPokemon(Urutan) :-
     format('Pilih pokemon awal (%d):',[Urutan]), nl,
     write('1. Charmander'), nl,
     write('2. Squirtle'), nl,
-    write('3. Pidgey'), nl,
-    write('4. Charmeleon'), nl,
-    write('5. Wartortle'), nl,
-    readIntValidation(1, 5, Input),
+    write('3. Pidgey'), nl,    
+    readIntValidation(1, 3, Input),
     ( Input =:= 1 -> NewSpecies = charmander
     ; Input =:= 2 -> NewSpecies = squirtle
-    ; Input =:= 3 -> NewSpecies = pidgey
-    ; Input =:= 4 -> NewSpecies = charmeleon
-    ; Input =:= 5 -> NewSpecies = wartortle
+    ; Input =:= 3 -> NewSpecies = pidgey    
     ),
     idCounter(ID),
     NextID is ID + 1,

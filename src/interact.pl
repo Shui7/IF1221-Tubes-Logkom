@@ -147,7 +147,7 @@ shop :-
                 format('%d. %s (%d P)', [Index, ItemName, Price]), nl
             )),
         pokecoins(Coins),
-        format('Koin kamu: %d', [Coins]), nl,
+        format('Pokekoins kamu: %d', [Coins]), nl,
         write('Silakan beli item dengan menggunakan aturan `buy`.'), nl,
         write('Contoh: `buy(1)` untuk membeli Pokeball.'), nl
     ;   write('Kamu tidak berada di Pokecenter!'), nl
@@ -166,9 +166,9 @@ buy(Choice) :-
             retract(pokecoins(Coins)),
             NewCoins is Coins - Price,
             assertz(pokecoins(NewCoins)),
-            format('Kamu membeli %s seharga %d koin.', [ItemName, Price]), nl,
-            format('Koin kamu sekarang: %d', [NewCoins]), nl
+            format('Kamu membeli %s seharga %d Pokekoin.', [ItemName, Price]), nl,
+            format('Pokekoins kamu sekarang: %d', [NewCoins]), nl
         ;   format('Tas penuh! Tidak dapat membeli %s!', [ItemName]), nl
-    ;   format('Koin tidak cukup untuk membeli %s!', [ItemName]), nl
+    ;   format('Pokekoins tidak cukup untuk membeli %s!', [ItemName]), nl
         )
     ).
