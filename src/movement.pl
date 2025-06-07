@@ -10,6 +10,7 @@ moveTick(Msg, WithHeal) :-
         retract(idCounter(ID)), assertz(idCounter(EId)),
         assertz(pokemonEntity(EId, mewtwo)),
         level(Exp, mewtwo, 20), assertz(expOfId(EId, Exp)),
+        hp(EId, MaxHP), assertz(currHp(EId, MaxHP)),
         retractall(enemyBattlePokemon(_)), assertz(enemyBattlePokemon(EId)),
         enterBattle
     ;   write(Msg), nl,

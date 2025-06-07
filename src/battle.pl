@@ -522,6 +522,11 @@ battleWin :-
   randomNumber(99, Number),
   itemDrop(Number),  
   gainCoins(EId),
+  moveCount(MoveCount),
+  (MoveCount =< 0 
+    ->  write('Selamat! Kamu telah menyelesaikan game ini!'), nl
+    ;   true
+  ),
   battleExit.
 battleWin :- !.
 
@@ -531,6 +536,11 @@ battleLost :-
   write('Semua Pokemon sudah tidak bisa bertarung!\n'),
   stat(winStreak, none, OldStreak), NewStreak is 0,
   retract(stat(winStreak, none, OldStreak)), assertz(stat(winStreak, none, NewStreak)),
+  moveCount(MoveCount),
+  (MoveCount =< 0 
+    ->  write('Yaah, kamu kalah. Game selesai!'), nl
+    ;   true
+  ),
   battleExit, !.
 battleLost :- !.
 

@@ -34,7 +34,7 @@ start_game :-
     assertz(pokecoins(0)),
     retractall(pokecenterUsage(_)), assertz(pokecenterUsage(0)),
     write('Selamat datang di dunia Pokemon!'), nl,
-    write('Silakan masukkan nama Anda: '), nl,
+    write('Silakan masukkan nama Anda: '),
     readStringValidation(Name),
     assertz(playerName(Name)),
     format('Selamat datang, %s!', [Name]), nl,
