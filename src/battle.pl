@@ -193,7 +193,13 @@ gainExp(Id1, ExpDiff) :-
     stat(levelUp, none, OldCount), NewCount is OldCount + 1,
     retract(stat(levelUp, none, OldCount)), assertz(stat(levelUp, none, NewCount)),
     format('Level up! %s naik ke level %d!', [Name, NewLevel]), nl,
-    write('Stat meningkat: HP +2, ATK +1, DEF +1'), nl
+    write('Stat meningkat: HP +2, ATK +1, DEF +1'), nl,
+( NewLevel >= 15 
+      ->  evolution(Pokemon, EvolvedPokemon),
+          retractall(pokemonEntity(Id1, Pokemon)),
+          assertz(pokemonEntity(Id1, EvolvedPokemon)),
+          format('%s berevolusi menjadi %s!\n', [Name, EvolvedPokemon])
+      ; true )
   ; true ).
 
 gainCoins(Id) :-
